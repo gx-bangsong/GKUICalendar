@@ -559,13 +559,18 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         mLargeScreenViewSwitcher.setVisibility(mIsTabletConfig ? View.VISIBLE : View.GONE);
         mLargeScreenViewSwitcher.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked || mUpdatingLargeScreenViewSwitcher) return;
-            int targetView = switch (checkedId) {
-                case R.id.large_view_agenda -> ViewType.AGENDA;
-                case R.id.large_view_day -> ViewType.DAY;
-                case R.id.large_view_week -> ViewType.WEEK;
-                case R.id.large_view_month -> ViewType.MONTH;
-                default -> ViewType.CURRENT;
-            };
+            int targetView;
+            if (checkedId == R.id.large_view_agenda) {
+                targetView = ViewType.AGENDA;
+            } else if (checkedId == R.id.large_view_day) {
+                targetView = ViewType.DAY;
+            } else if (checkedId == R.id.large_view_week) {
+                targetView = ViewType.WEEK;
+            } else if (checkedId == R.id.large_view_month) {
+                targetView = ViewType.MONTH;
+            } else {
+                targetView = ViewType.CURRENT;
+            }
             if (targetView != ViewType.CURRENT && targetView != mCurrentView) {
                 mController.sendEvent(this, EventType.GO_TO, null, null, -1, targetView);
             }
