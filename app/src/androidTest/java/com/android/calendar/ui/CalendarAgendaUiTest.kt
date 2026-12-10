@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.android.calendar.AllInOneActivity
 import com.android.calendar.Event
@@ -125,7 +126,9 @@ class CalendarAgendaUiTest {
         }
         val activity = launchMonthAgenda()
         val adapter = MonthAgendaAdapter(activity, "UTC") {}
-        val parent = RecyclerView(activity)
+        val parent = RecyclerView(activity).apply {
+            layoutManager = LinearLayoutManager(activity)
+        }
         lateinit var holder: RecyclerView.ViewHolder
         instrumentation.runOnMainSync {
             adapter.submit(listOf(AgendaItem.Entry(event)))
