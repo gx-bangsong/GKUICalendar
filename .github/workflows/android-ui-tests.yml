@@ -51,9 +51,10 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: pixel_c
+          emulator-boot-timeout: 300
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -camera-front none -accel on -skin 1280x800 -dpi 160
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none -camera-front none -accel on
           script: |
             set +e
             mkdir -p artifacts/test-logs/$DISTRIBUTION artifacts/screenshots/$DISTRIBUTION
