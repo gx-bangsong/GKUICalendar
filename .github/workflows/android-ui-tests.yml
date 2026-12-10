@@ -54,7 +54,8 @@ jobs:
           if ! avdmanager create avd --force --name calendar-tablet \
             --package 'system-images;android-35;google_apis;x86_64' --device 'Nexus 10' \
             > "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" 2>&1; then
-            cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
+            diagnostic=$(tail -n 80 "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=AVD creation log::$diagnostic"
             exit 1
           fi
           cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
@@ -69,13 +70,15 @@ jobs:
           sleep 10
           if ! kill -0 "$emulator_pid" 2>/dev/null; then
             echo 'Emulator process exited before adb connected.'
-            cat "$emulator_log"
+            diagnostic=$(tail -n 80 "$emulator_log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=Emulator startup log::$diagnostic"
             exit 1
           fi
           if ! timeout 180s adb -s emulator-5554 wait-for-device; then
             echo 'adb did not connect to the emulator within 180 seconds.'
             adb devices -l || true
-            tail -n 200 "$emulator_log"
+            diagnostic=$(tail -n 80 "$emulator_log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=Emulator startup log::$diagnostic"
             exit 1
           fi
           boot_deadline=$((SECONDS + 180))
