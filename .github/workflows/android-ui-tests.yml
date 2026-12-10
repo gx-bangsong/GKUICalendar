@@ -51,9 +51,12 @@ jobs:
           mkdir -p "artifacts/test-logs/$DISTRIBUTION" "artifacts/screenshots/$DISTRIBUTION"
           emulator_log="artifacts/test-logs/$DISTRIBUTION/emulator.log"
           gradle_log="artifacts/test-logs/$DISTRIBUTION/gradle.log"
-          avdmanager create avd --force --name calendar-tablet \
-            --package 'system-images;android-35;google_apis;x86_64' --device pixel_c \
-            > "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" 2>&1
+          if ! avdmanager create avd --force --name calendar-tablet \
+            --package 'system-images;android-35;google_apis;x86_64' --device 'Nexus 10' \
+            > "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" 2>&1; then
+            cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
+            exit 1
+          fi
           cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
           "$ANDROID_HOME/emulator/emulator" -port 5554 -avd calendar-tablet \
             -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim \
