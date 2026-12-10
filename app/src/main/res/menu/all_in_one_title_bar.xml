@@ -19,6 +19,18 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_previous_period"
+        android:icon="@drawable/ic_chevron_left"
+        android:orderInCategory="0"
+        android:title="@string/previous_period"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_next_period"
+        android:icon="@drawable/ic_chevron_right"
+        android:orderInCategory="0"
+        android:title="@string/next_period"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_today"
         android:alphabeticShortcut="t"
         android:icon="@drawable/today_icon"

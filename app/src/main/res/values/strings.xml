@@ -961,8 +961,18 @@
     <string name="reschedule_unchanged">Event is already on that day</string>
     <!-- Month entry layout (月视图布局) -->
     <string name="month_layout_title">Month view layout</string>
+    <string name="month_layout_summary">Large windows always show the month with the selected day’s agenda.</string>
     <string name="month_layout_classic">Classic month</string>
     <string name="month_layout_agenda">Month + schedule</string>
+    <string name="preferences_month_agenda_month_chips">Show month navigation chips</string>
+    <string name="preferences_month_agenda_relative_date">Show selected-day distance in toolbar</string>
+    <string name="large_view_agenda">Agenda</string>
+    <string name="large_view_day">Day</string>
+    <string name="large_view_week">Week</string>
+    <string name="large_view_month">Month</string>
+    <string name="previous_period">Previous period</string>
+    <string name="next_period">Next period</string>
+    <string name="large_screen_event_detail_hint">Select an event to see its details</string>
     <string name="agenda_no_events">No events on this day</string>
     <string name="agenda_rest_day">Rest day</string>
     <string name="agenda_all_day">All day</string>

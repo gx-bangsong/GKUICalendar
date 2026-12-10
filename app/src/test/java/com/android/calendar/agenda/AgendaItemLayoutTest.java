@@ -154,7 +154,9 @@ public class AgendaItemLayoutTest {
         Element column = findById(root, "agenda_event_date_column");
         assertEquals("@dimen/agenda_date_column_width",
                 attr(column, ANDROID_NS, "layout_width"));
-        assertEquals("72dp", dimen(PHONE_DIMENS, "agenda_date_column_width"));
+        assertEquals("44dp", dimen(PHONE_DIMENS, "agenda_date_column_width"));
+        Element weekday = findById(root, "agenda_event_day");
+        assertEquals("1", attr(weekday, ANDROID_NS, "maxLines"));
     }
 
     @Test

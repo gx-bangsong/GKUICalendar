@@ -29,6 +29,7 @@ public class CalendarToolbarHandler {
     // The current selected event's time, used to calculate the date and day of the week
     // for the buttons.
     private long mMilliTime;
+    private String mMonthAgendaRelativeDate;
     private String mTimeZone;
     private long mTodayJulianDay;
     private Handler mMidnightHandler = null; // Used to run a time update every midnight
@@ -63,11 +64,15 @@ public class CalendarToolbarHandler {
         time.set(now);
         mTodayJulianDay = Time.getJulianDay(now, time.getGmtOffset());
         updateTitle();
+        if (mContext instanceof AllInOneActivity) {
+            ((AllInOneActivity) mContext).onToolbarDateChanged();
+        }
         setMidnightHandler();
     }
 
     public void setCurrentMainView(int viewType) {
         mCurrentViewType = viewType;
+        mMonthAgendaRelativeDate = null;
         updateTitle();
     }
 
@@ -76,6 +81,12 @@ public class CalendarToolbarHandler {
     public void setTime(long time) {
         mMilliTime = time;
         updateTitle();
+    }
+
+    /** Applies the selected-day relative label used only by the month-agenda layout. */
+    public void setMonthAgendaRelativeDate(String label) {
+        mMonthAgendaRelativeDate = label;
+        if (mCurrentViewType == CalendarController.ViewType.MONTH) updateTitle();
     }
 
     private void updateTitle() {
@@ -92,10 +103,15 @@ public class CalendarToolbarHandler {
                 }
                 mToolbar.setTitle(buildMonthYearDate());
                 break;
-            case CalendarController.ViewType.MONTH:
+            case CalendarController.ViewType.MONTH: {
                 mToolbar.setSubtitle("");
-                mToolbar.setTitle(buildMonthYearDate());
+                String monthTitle = buildMonthYearDate();
+                if (mMonthAgendaRelativeDate != null && !mMonthAgendaRelativeDate.isEmpty()) {
+                    monthTitle += " · " + mMonthAgendaRelativeDate;
+                }
+                mToolbar.setTitle(monthTitle);
                 break;
+            }
             case CalendarController.ViewType.AGENDA:
                 mToolbar.setSubtitle(buildDayOfWeek());
                 mToolbar.setTitle(buildFullDate());

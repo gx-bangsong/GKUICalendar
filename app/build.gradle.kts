@@ -29,9 +29,18 @@ configurations.all {
 }
 
 
-// LineageOS built-in package (see upstream AndroidManifest package and src_aosp BuildConfig).
-// namespace stays ws.xsoh.etar, so R and BuildConfig keep their packages.
-val baseApplicationId = "org.lineageos.etar"
+// Installation identities follow GKUIRecorder: the legacy identity remains the default for
+// LineageOS/Soong builds, while standalone is a second installable app from the same source.
+// The namespace stays ws.xsoh.etar, so R and BuildConfig keep their source packages.
+val distributionApplicationIds = mapOf(
+	"legacy" to "org.lineageos.etar",
+	"standalone" to "io.github.gxbangsong.gkuicalendar",
+)
+val distribution = providers.gradleProperty("distribution").getOrElse("legacy")
+require(distribution in distributionApplicationIds) {
+	"Unknown -Pdistribution=$distribution. Use one of: ${distributionApplicationIds.keys.joinToString()}."
+}
+val baseApplicationId = distributionApplicationIds.getValue(distribution)
 
 // True on GitHub Actions and other CI runners that set CI=true.
 val isCi = System.getenv("CI") == "true"
@@ -210,6 +219,9 @@ dependencies {
 	implementation(libs.androidx.lifecycle.livedata)
 
 	testImplementation(libs.androidx.test.runner)
+	androidTestImplementation(libs.androidx.test.runner)
+	androidTestImplementation(libs.androidx.test.ext.junit)
+	androidTestImplementation(libs.androidx.test.uiautomator)
 
 	implementation(libs.androidx.room.runtime)
 	kapt(libs.androidx.room.compiler)
@@ -246,6 +258,15 @@ val releasePackageTask =
 	Regex("^(assemble|bundle|install|validateSigning)[A-Za-z]*Release$|^package[A-Za-z]*Release(Bundle)?$")
 
 gradle.taskGraph.whenReady {
+	if (distribution != "legacy" && allTasks.any { task ->
+			task.project.path == ":app" && task.name == "generateBp"
+		}) {
+		throw GradleException(
+			"Android.bp is generated for the legacy LineageOS identity only; " +
+				"remove -Pdistribution=$distribution when generating Soong files."
+		)
+	}
+
 	val packagesRelease = allTasks.any { task ->
 		task.project.path == ":app" && releasePackageTask.matches(task.name)
 	}
@@ -269,10 +290,8 @@ gradle.taskGraph.whenReady {
 	}
 }
 
-// The repository's CI workflows only invoke assembleDebug (no test job), and
-// workflow files cannot be modified by the automation that maintains this
-// branch. Running the JVM unit tests as part of every CI debug build is the
-// only hook that executes them on GitHub Actions; local builds are unaffected.
+// The main build workflow depends on assembleDebug. Keep JVM unit tests attached to
+// every CI debug build as a safety net; local builds are unaffected.
 if (System.getenv("CI") != null) {
 	// The legacy AOSP test suite (16 files, ~289 tests) was written for an
 	// instrumented runner and fails on the plain JVM (~194 of 289); it has

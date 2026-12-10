@@ -27,9 +27,9 @@ Status: project constraints for the 月历＋日程 work. These are project deci
 
 ## 4. Toolbar
 
-- The Toolbar shows the browsing year-month. It has exactly one 今天.
-- No fixed 月历＋当天日程 caption. No in-page month title, no prev/next buttons, and no today row inside the page.
-- 今天 updates the browse month, the selected date, the day list, and the FAB date together.
+- The Toolbar shows the browsing year-month. In 月历＋日程 only, it may append the selected date's localized relative-day label inline; the label is hidden for today and can be disabled independently in General settings. It has exactly one 今天.
+- No fixed 月历＋当天日程 caption. No in-page month title or prev/next buttons. A horizontal strip below the grid shows seven month chips (three before, the browsing month, and three after); the strip can be disabled independently in General settings.
+- Selecting a month chip preserves the selected day number, clamping to the target month's last day when necessary. 今天 updates the browse month, the selected date, the day list, the FAB date, month chips, and relative-day label together.
 
 ## 5. Month swipe
 
@@ -41,13 +41,13 @@ Status: project constraints for the 月历＋日程 work. These are project deci
 
 ## 6. Schedule area and handle
 
-- The selected-date title sits in the schedule area and names the day the list belongs to.
+- The selected-date area is split: a fixed date column on the left and the selected day's event cards or empty state on the right. The selected day is the only loaded day; this is not an all-month event stream.
 - The handle is a small rounded bar at the top centre of the schedule area. Its touch target is at least 48dp.
 - Drag up collapses the grid to the selected week. Drag down expands it. On release the state snaps by position (halfway) or by fling velocity (800 px/s).
 - A tap on the handle toggles the state. No long-press is required.
 - A press during an animation takes over at the current visual position. An animation that was cancelled cannot jump to its old target.
 - No modal, no scrim, no covering of the Toolbar, and no jump to agenda, week, or day.
-- The collapsed state keeps the handle and the selected-date title usable. It is the 周历＋当天日程 state: the selected week and the day list (project choice, not a new view or nav entry).
+- The collapsed state keeps the handle and the left date column usable. It is the 周历＋当天日程 state: the selected week and the day list (project choice, not a new view or nav entry).
 - While collapsed, a left or right swipe, and the TalkBack previous and next actions, move the selection by one week on the same weekday. The step uses civil days, so month, year and leap-day boundaries are handled. The browse month follows the selected day, so the collapsed grid always shows the selected week, and expanding shows the month of the selected day.
 - While expanded, the same swipe and actions move by month. A day tap in the collapsed week only updates the list, the FAB date and the selection.
 - The Toolbar keeps one month title and one 今天 in both states.
@@ -67,7 +67,7 @@ This is a project decision made in this round. It has not been checked on device
 ## 7. Automatic collapse (measured, not a fixed threshold)
 
 - The automatic state is a space downgrade. It is not a user choice and it is not a Material rule.
-- The check uses the real numbers for this window: the measured weekday row, the 48dp handle, the measured day title, the measured row height at the current font scale, and six rows. The schedule list keeps at least 120dp (experimental parameter).
+- The check uses the real numbers for this window: the measured weekday and month-chip rows, the 48dp handle, the measured row height at the current font scale, and six rows. The selected-day area keeps at least 120dp (experimental parameter).
 - If the expanded grid does not fit, lunar labels are hidden first, because they are secondary text. If it still does not fit, the grid is auto-collapsed.
 - The user's choice and the automatic state are stored separately. An explicit "expanded" stays stored during a downgrade and applies again once there is room. An explicit "collapsed" always holds.
 - The automatic state is recomputed on every layout pass (rotation, split-screen, size change). An expired downgrade is never reused.
@@ -76,17 +76,20 @@ This is a project decision made in this round. It has not been checked on device
 ## 8. Phone and tablet
 
 - Phone and tablet, portrait and landscape, share the same semantics.
-- Wide layout (at least 600dp wide and wider than tall) places the grid and list side by side. It hides the handle. It does not copy the bottom sheet, and it adds no third navigation view.
+- At a 600dp app-window width, the grid and selected-day list display side by side and the handle is hidden. The breakpoint is window-based, so split-screen and resizable windows adapt. Large-window behavior is specified in `docs/design/large-screen-calendar-contract.md`.
+- The large Month entry always uses 月历＋日程 even when the saved compact-window preference is 经典月历. Compact windows continue to honor that preference.
 
 ## 9. Cells, markers, and cards
 
 - Each day cell has three slots from top to bottom: the day number (a square of at least 28dp, larger at large font), the lunar label (only when shown), and a dot row (5dp, after a 2dp margin).
 - Lunar text follows `pref_lunar_mode` per day, using the same rule as the classic month view (`LunarHelper.getLunarInfo`). OFF shows nothing. CONTEXTUAL (臨近節日) shows text only inside a festival window. ALWAYS shows text on every day. A festival or solar-term day is bold in the primary colour. Both enabled modes reserve the lunar slot, so the row height does not change with the day content. A day with no text has an empty label, never old text. A change of any lunar setting drops the old labels at once and reloads the month.
 - Every slot is sized from the same formulas that the grid uses for the row height. Slots never overlap. The day number and the dots do not shrink.
+- The selected date uses a filled `colorPrimary` circle sized to the day numeral, with `colorOnPrimary` text; an unselected today uses a 1dp primary outline. Neither state fills the whole cell. If today is selected, the filled selected state wins.
 - Large font grows the row, up to the room the layout allows. When the room is not enough, the lunar slot is hidden before the grid is collapsed. The schedule list is never squeezed below its minimum.
 - The lunar label may shrink its width (one line) to fit a cell. That is a width fallback, not evidence of large-font support.
 - Multiple events show as dots in the dot row, up to three.
 - Enabled subscription daily content (birthdays, work shifts, rest days) appears as cards in the schedule area. Every matching birthday and rest day is shown. The cards do not open the subscription management page.
+- Calendar events in 月历＋日程 use the same 事件色卡 as the standalone 议程 view: the event color fills the rounded card, text uses the higher-contrast theme foreground, and title, time, and available location remain visible. Subscription cards remain separate surface-colored cards.
 - When the user returns from another screen (settings, subscriptions, birthdays, shifts), the lunar labels, the month markers, and the day list are reloaded. The month, the selection, and the list position are kept.
 
 ## 10. Lifecycle

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The GKUICalendar Project -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/large_screen_event_placeholder_text"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:gravity="center"
+    android:padding="24dp"
+    android:text="@string/large_screen_event_detail_hint"
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    android:textColor="?attr/colorOnSurfaceVariant" />

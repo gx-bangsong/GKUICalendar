@@ -35,6 +35,57 @@
                 android:background="?attr/colorSurfaceContainer"
                 app:menu="@menu/all_in_one_title_bar"
                 app:navigationIcon="@drawable/ic_menu_navigator" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/large_screen_view_switcher"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/large_view_agenda"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/large_view_agenda"
+                    app:checkable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/large_view_day"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/large_view_day"
+                    app:checkable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/large_view_week"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/large_view_week"
+                    app:checkable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/large_view_month"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/large_view_month"
+                    app:checkable="true" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
         </com.google.android.material.appbar.AppBarLayout>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton

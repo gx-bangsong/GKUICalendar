@@ -401,8 +401,18 @@
     <string name="countdown_preview_days_2">51</string>
     <!-- Month entry layout (月视图布局) -->
     <string name="month_layout_title">月视图布局</string>
+    <string name="month_layout_summary">大屏窗口始终并排显示月历和所选日期的日程。</string>
     <string name="month_layout_classic">经典月历</string>
     <string name="month_layout_agenda">月历＋日程</string>
+    <string name="preferences_month_agenda_month_chips">显示月份导航 Chip</string>
+    <string name="preferences_month_agenda_relative_date">在工具栏显示所选日期的相对天数</string>
+    <string name="large_view_agenda">日程</string>
+    <string name="large_view_day">日</string>
+    <string name="large_view_week">周</string>
+    <string name="large_view_month">月</string>
+    <string name="previous_period">上一周期</string>
+    <string name="next_period">下一周期</string>
+    <string name="large_screen_event_detail_hint">选择一个事件以查看详情</string>
     <string name="agenda_no_events">这一天没有日程</string>
     <string name="agenda_rest_day">休息日</string>
     <string name="agenda_all_day">全天</string>

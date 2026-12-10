@@ -57,6 +57,7 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -84,6 +85,8 @@ import com.android.calendar.agenda.AgendaFragment;
 import com.android.calendar.alerts.AlertService;
 import com.android.calendar.monthagenda.MonthAgendaFragment;
 import com.android.calendar.monthagenda.MonthLayoutRules;
+import com.android.calendar.LargeScreenDetailPlaceholderFragment;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.android.calendar.month.MonthByWeekFragment;
 import com.android.calendar.selectcalendars.SelectVisibleCalendarsFragment;
 import com.android.calendar.settings.GeneralPreferences;
@@ -100,6 +103,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -121,6 +125,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
     private static final String BUNDLE_KEY_EVENT_ID = "key_event_id";
     private static final String BUNDLE_KEY_RESTORE_VIEW = "key_restore_view";
     private static final String BUNDLE_KEY_MONTH_AGENDA_STATE = "key_month_agenda_state";
+    private static final String TAG_LARGE_SCREEN_EVENT_DETAILS = "large_screen_event_details";
     private static final int HANDLER_KEY = 0;
     private static final int PERMISSIONS_REQUEST_WRITE_CALENDAR = 0;
     private static final int PERMISSIONS_REQUEST_POST_NOTIFICATIONS = 1;
@@ -198,7 +203,11 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         }
     };
     private FloatingActionButton mFab;
+    private View mMainPane;
     private View mSecondaryPane;
+    private MaterialButtonToggleGroup mLargeScreenViewSwitcher;
+    private boolean mUpdatingLargeScreenViewSwitcher;
+    private String mMonthAgendaToolbarTitle;
     private String mTimeZone;
     private boolean mShowCalendarControls;
     private boolean mShowEventInfoFullScreenAgenda;
@@ -351,17 +360,19 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
 
         mHideControls = !Utils.getSharedPreference(
                 this, GeneralPreferences.KEY_SHOW_CONTROLS, true);
-        mIsMultipane = Utils.getConfigBool(this, R.bool.multiple_pane_config);
-        mIsTabletConfig = Utils.getConfigBool(this, R.bool.tablet_config);
-        mShowAgendaWithMonth = Utils.getConfigBool(this, R.bool.show_agenda_with_month);
-        mShowCalendarControls =
-                Utils.getConfigBool(this, R.bool.show_calendar_controls);
-        mShowEventDetailsWithAgenda =
-                Utils.getConfigBool(this, R.bool.show_event_details_with_agenda);
-        mShowEventInfoFullScreenAgenda =
-                Utils.getConfigBool(this, R.bool.agenda_show_event_info_full_screen);
-        mShowEventInfoFullScreen =
-                Utils.getConfigBool(this, R.bool.show_event_info_full_screen);
+        mIsTabletConfig = LargeScreenLayoutRules.isLargeWindow(res.getConfiguration().screenWidthDp);
+        mIsMultipane = mIsTabletConfig || Utils.getConfigBool(this, R.bool.multiple_pane_config);
+        // The large month mode is always the split calendar + selected-day agenda. Small
+        // windows continue to honor the existing classic/agenda preference.
+        mShowAgendaWithMonth = !mIsTabletConfig
+                && Utils.getConfigBool(this, R.bool.show_agenda_with_month);
+        mShowCalendarControls = Utils.getConfigBool(this, R.bool.show_calendar_controls);
+        mShowEventDetailsWithAgenda = mIsTabletConfig
+                || Utils.getConfigBool(this, R.bool.show_event_details_with_agenda);
+        mShowEventInfoFullScreenAgenda = !mIsTabletConfig
+                && Utils.getConfigBool(this, R.bool.agenda_show_event_info_full_screen);
+        mShowEventInfoFullScreen = !mIsTabletConfig
+                && Utils.getConfigBool(this, R.bool.show_event_info_full_screen);
         mCalendarControlsAnimationTime = res.getInteger(R.integer.calendar_controls_animation_time);
         Utils.setAllowWeekForDetailView(mIsMultipane);
 
@@ -395,7 +406,10 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         }
         mCalendarsList = binding.include.calendarList;
         mMiniMonthContainer = binding.include.miniMonthContainer;
+        mMainPane = binding.include.mainPane;
         mSecondaryPane = binding.include.secondaryPane;
+        mLargeScreenViewSwitcher = findViewById(R.id.large_screen_view_switcher);
+        setupLargeScreenViewSwitcher();
 
         // Must register as the first activity because this activity can modify
         // the list of event handlers in it's handle method. This affects who
@@ -540,6 +554,75 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         mActionBar.setHomeButtonEnabled(true);
     }
 
+    private void setupLargeScreenViewSwitcher() {
+        if (mLargeScreenViewSwitcher == null) return;
+        mLargeScreenViewSwitcher.setVisibility(mIsTabletConfig ? View.VISIBLE : View.GONE);
+        mLargeScreenViewSwitcher.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked || mUpdatingLargeScreenViewSwitcher) return;
+            int targetView = switch (checkedId) {
+                case R.id.large_view_agenda -> ViewType.AGENDA;
+                case R.id.large_view_day -> ViewType.DAY;
+                case R.id.large_view_week -> ViewType.WEEK;
+                case R.id.large_view_month -> ViewType.MONTH;
+                default -> ViewType.CURRENT;
+            };
+            if (targetView != ViewType.CURRENT && targetView != mCurrentView) {
+                mController.sendEvent(this, EventType.GO_TO, null, null, -1, targetView);
+            }
+        });
+    }
+
+    private void updateLargeScreenViewSwitcher(int viewType) {
+        if (mLargeScreenViewSwitcher == null) return;
+        int buttonId = switch (viewType) {
+            case ViewType.AGENDA -> R.id.large_view_agenda;
+            case ViewType.DAY -> R.id.large_view_day;
+            case ViewType.MONTH -> R.id.large_view_month;
+            default -> R.id.large_view_week;
+        };
+        mUpdatingLargeScreenViewSwitcher = true;
+        mLargeScreenViewSwitcher.check(buttonId);
+        mUpdatingLargeScreenViewSwitcher = false;
+    }
+
+    private void configureLargeScreenPanes(int viewType) {
+        if (!mIsTabletConfig || mMainPane == null || mSecondaryPane == null) return;
+        ViewGroup parent = (ViewGroup) mMainPane.getParent();
+        if (parent == null || parent != mSecondaryPane.getParent()
+                || !(parent instanceof LinearLayout)) return;
+
+        LinearLayout paneRow = (LinearLayout) parent;
+        paneRow.setOrientation(LinearLayout.HORIZONTAL);
+        boolean detailsFirst = viewType == ViewType.DAY || viewType == ViewType.WEEK;
+        if (detailsFirst) {
+            paneRow.bringChildToFront(mMainPane);
+        } else {
+            paneRow.bringChildToFront(mSecondaryPane);
+        }
+        int widthDp = getResources().getConfiguration().screenWidthDp;
+        float detailsWeight = Math.max(0.28f, Math.min(0.42f, 360f / Math.max(1, widthDp)));
+        float calendarWeight = 1f - detailsWeight;
+        mMainPane.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, calendarWeight));
+        mSecondaryPane.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, detailsWeight));
+    }
+
+    private boolean usesLargeScreenEventDetails(int viewType) {
+        return mIsTabletConfig && (viewType == ViewType.DAY || viewType == ViewType.WEEK);
+    }
+
+    private void showLargeScreenEventDetails(EventInfo event, int response) {
+        if (mSecondaryPane == null || event.startTime == null || event.endTime == null) return;
+        mSecondaryPane.setVisibility(View.VISIBLE);
+        EventInfoFragment details = new EventInfoFragment(this, event.id,
+                event.startTime.toMillis(), event.endTime.toMillis(), response, false,
+                EventInfoFragment.DIALOG_WINDOW_STYLE, null);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.secondary_pane, details, TAG_LARGE_SCREEN_EVENT_DETAILS)
+                .commit();
+    }
+
     public void openDrawer() {
         mDrawerLayout.openDrawer(GravityCompat.START);
     }
@@ -632,7 +715,8 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         mOnSaveInstanceStateCalled = false;
 
         // 月视图布局 may have changed in settings. Refresh the month entry and keep the date.
-        if (mCurrentView == ViewType.MONTH && mMonthAgendaInUse != isMonthAgendaLayout()) {
+        if (mCurrentView == ViewType.MONTH
+                && mMonthAgendaInUse != (isMonthAgendaLayout() || mIsTabletConfig)) {
             Bundle state = null;
             Fragment f = getSupportFragmentManager().findFragmentById(R.id.main_pane);
             if (f instanceof MonthAgendaFragment) {
@@ -900,6 +984,11 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         MenuItem item = menu.findItem(R.id.action_import);
         item.setVisible(true);
 
+        MenuItem previousPeriod = menu.findItem(R.id.action_previous_period);
+        MenuItem nextPeriod = menu.findItem(R.id.action_next_period);
+        if (previousPeriod != null) previousPeriod.setVisible(mIsTabletConfig);
+        if (nextPeriod != null) nextPeriod.setVisible(mIsTabletConfig);
+
         mSearchMenu = menu.findItem(R.id.action_search);
         mSearchView = (SearchView) menu.findItem(R.id.action_search).getActionView();
         if (mSearchView != null) {
@@ -964,13 +1053,34 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    private void navigateCalendarPeriod(int direction) {
+        if (direction == 0) return;
+        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(mTimeZone), Locale.getDefault());
+        calendar.setTimeInMillis(mController.getTime());
+        if (mCurrentView == ViewType.MONTH) {
+            calendar.add(Calendar.MONTH, direction);
+        } else {
+            int days = mCurrentView == ViewType.WEEK ? Utils.getDaysPerWeek(this) : 1;
+            calendar.add(Calendar.DAY_OF_MONTH, days * direction);
+        }
+        Time target = new Time(mTimeZone);
+        target.set(calendar.getTimeInMillis());
+        mController.sendEvent(this, EventType.GO_TO, target, target, -1, ViewType.CURRENT);
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         Time t = null;
         int viewType = ViewType.CURRENT;
         long extras = CalendarController.EXTRA_GOTO_TIME;
         final int itemId = item.getItemId();
-        if (itemId == R.id.action_refresh) {
+        if (itemId == R.id.action_previous_period) {
+            navigateCalendarPeriod(-1);
+            return true;
+        } else if (itemId == R.id.action_next_period) {
+            navigateCalendarPeriod(1);
+            return true;
+        } else if (itemId == R.id.action_refresh) {
             mController.refreshCalendars();
             return true;
         } else if (itemId == R.id.action_today) {
@@ -1116,6 +1226,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             }
         }
 
+        if (viewType != ViewType.MONTH) {
+            mMonthAgendaToolbarTitle = null;
+        }
         if (viewType != mCurrentView) {
             // The rules for this previous view are different than the
             // controller's and are used for intercepting the back button.
@@ -1146,8 +1259,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
                 break;
             case ViewType.MONTH:
                 mNavigationView.getMenu().findItem(R.id.month_menu_item).setChecked(true);
-                if (isMonthAgendaLayout()) {
-                    // 月历＋日程: the same month entry with the day list under the grid.
+                if (isMonthAgendaLayout() || mIsTabletConfig) {
+                    // Large windows always use the side-by-side month + selected-day agenda;
+                    // compact windows continue to honor the user's classic/agenda preference.
                     mMonthAgendaInUse = true;
                     frag = MonthAgendaFragment.newInstance(timeMillis, takePendingMonthAgendaState());
                 } else {
@@ -1169,6 +1283,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
                 }
                 break;
         }
+        configureLargeScreenPanes(viewType);
+        updateLargeScreenViewSwitcher(viewType);
+
         // Update the current view so that the menu can update its look according to the
         // current view.
         if (mCalendarToolbarHandler != null) {
@@ -1181,14 +1298,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
 
 
 
-        // Show date only on tablet configurations in views different than Agenda
-        if (!mIsTabletConfig) {
-            mDateRange.setVisibility(View.GONE);
-        } else if (viewType != ViewType.AGENDA) {
-            mDateRange.setVisibility(View.VISIBLE);
-        } else {
-            mDateRange.setVisibility(View.GONE);
-        }
+        // The responsive Toolbar carries the current date; keep the legacy inline date field
+        // hidden so it does not duplicate the title above the content.
+        mDateRange.setVisibility(View.GONE);
 
         // Clear unnecessary buttons from the option menu when switching from the agenda view
         if (viewType != ViewType.AGENDA) {
@@ -1206,6 +1318,17 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         }
 
         ft.replace(viewId, frag);
+        if (mIsTabletConfig) {
+            if (usesLargeScreenEventDetails(viewType)) {
+                mSecondaryPane.setVisibility(View.VISIBLE);
+                ft.replace(R.id.secondary_pane, new LargeScreenDetailPlaceholderFragment(),
+                        TAG_LARGE_SCREEN_EVENT_DETAILS);
+            } else {
+                mSecondaryPane.setVisibility(View.GONE);
+                Fragment secondary = fragmentManager.findFragmentById(R.id.secondary_pane);
+                if (secondary != null) ft.remove(secondary);
+            }
+        }
         if (mShowAgendaWithMonth) {
 
             // Show/hide secondary fragment
@@ -1254,6 +1377,34 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
     /** Called by the month-agenda layout when the browsing month or selected date changes. */
     public void onMonthAgendaTitleChanged(long timeMillis) {
         refreshActionbarTitle(timeMillis);
+        if (mIsTabletConfig && mToolbar != null) {
+            Locale locale = Locale.getDefault();
+            SimpleDateFormat monthFormat = new SimpleDateFormat(
+                    DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale);
+            monthFormat.setTimeZone(TimeZone.getTimeZone(mTimeZone));
+            mMonthAgendaToolbarTitle = monthFormat.format(new Date(timeMillis));
+            mToolbar.setTitle(mMonthAgendaToolbarTitle);
+        }
+    }
+
+    /** Refreshes day-relative toolbar text at the local date boundary. */
+    public void onToolbarDateChanged() {
+        if (!isMonthAgendaLayout()) return;
+        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main_pane);
+        if (fragment instanceof MonthAgendaFragment) {
+            ((MonthAgendaFragment) fragment).refreshRelativeDateForToolbar();
+        }
+    }
+
+    /** Shows the selected-day offset only while the month-agenda layout is active. */
+    public void onMonthAgendaRelativeDateChanged(String label) {
+        if (mCalendarToolbarHandler != null && isMonthAgendaLayout()) {
+            mCalendarToolbarHandler.setMonthAgendaRelativeDate(label);
+        } else if (mIsTabletConfig && mCurrentView == ViewType.MONTH && mToolbar != null
+                && mMonthAgendaToolbarTitle != null) {
+            mToolbar.setTitle(label == null || label.isEmpty()
+                    ? mMonthAgendaToolbarTitle : mMonthAgendaToolbarTitle + " · " + label);
+        }
     }
 
     private void refreshActionbarTitle(long timeMillis) {
@@ -1278,10 +1429,14 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         final String msg = Utils.formatDateRange(this, start, end, (int) event.extraLong);
         CharSequence oldDate = mDateRange.getText();
         mDateRange.setText(msg);
+        if (mIsTabletConfig && !(mCurrentView == ViewType.MONTH && mMonthAgendaInUse)) {
+            mToolbar.setTitle(msg);
+        }
         updateSecondaryTitleFields(event.selectedTime != null ? event.selectedTime.toMillis()
                 : start);
         if (!TextUtils.equals(oldDate, msg)) {
-            mDateRange.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            View dateAccessibilityTarget = mIsTabletConfig && mToolbar != null ? mToolbar : mDateRange;
+            dateAccessibilityTarget.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
             if (mShowWeekNum && mWeekTextView != null) {
                 mWeekTextView.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
             }
@@ -1343,17 +1498,11 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             mHomeTime.setVisibility(View.GONE);
         }
 
-        // Collapse the secondary date row when nothing is shown in it. The
-        // date itself lives in the toolbar unless mIsTabletConfig bound
-        // date_bar as the title; configurations that inflate the sw600dp
-        // layout but take the phone code path (e.g. a ~800x820dp window
-        // matching no tablet_config qualifier) never bind date_bar, so with
-        // the week number and home time also hidden the row rendered as an
-        // empty 42dp bar between the toolbar and the calendar content.
+        // Keep the secondary row only for auxiliary week-number or home-time information;
+        // the main date range now belongs in the Toolbar on wide windows.
         if (mDateGroup != null) {
             boolean hasSecondaryContent =
-                    (mIsTabletConfig && mDateRange != null && mDateRange.length() > 0)
-                    || (mWeekTextView != null
+                    (mWeekTextView != null
                             && mWeekTextView.getVisibility() == View.VISIBLE)
                     || (mHomeTime != null
                             && mHomeTime.getVisibility() == View.VISIBLE);
@@ -1501,7 +1650,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
                             event.selectedTime, -1, ViewType.CURRENT);
                 }
                 int response = event.getResponse();
-                if ((mCurrentView == ViewType.AGENDA && mShowEventInfoFullScreenAgenda) ||
+                if (usesLargeScreenEventDetails(mCurrentView)) {
+                    showLargeScreenEventDetails(event, response);
+                } else if ((mCurrentView == ViewType.AGENDA && mShowEventInfoFullScreenAgenda) ||
                         ((mCurrentView == ViewType.DAY || (mCurrentView == ViewType.WEEK) ||
                                 mCurrentView == ViewType.MONTH) && mShowEventInfoFullScreen)){
                     // start event info as activity

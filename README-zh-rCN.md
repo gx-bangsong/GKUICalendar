@@ -70,6 +70,10 @@ gradle :app:assembleDebug
 ```
 调试版包名为 `org.lineageos.etar.debug`，使用本机的调试签名。其他机器构建的调试版可能无法覆盖安装。
 
+### 独立版本
+
+独立版本使用 `io.github.gxbangsong.gkuicalendar`，可与 LineageOS 版本并装。执行 `./gradlew -Pdistribution=standalone assembleDebug` 构建。包名与构建细节见 [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)。
+
 ### 构建与发布
 Release APK 由 [docs/WORKFLOW.md](docs/WORKFLOW.md) 中描述的 GitHub 工作流构建。本地构建不需要这些配置。
 

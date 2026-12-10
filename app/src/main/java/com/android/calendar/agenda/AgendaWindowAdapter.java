@@ -42,6 +42,7 @@ import android.widget.GridLayout;
 import android.widget.TextView;
 
 import com.android.calendar.CalendarController;
+import com.android.calendar.LargeScreenLayoutRules;
 import com.android.calendar.DynamicTheme;
 import com.android.calendar.CalendarController.EventType;
 import com.android.calendar.CalendarController.ViewType;
@@ -249,7 +250,8 @@ public class AgendaWindowAdapter extends BaseAdapter
         mSelectedItemBackgroundColor = DynamicTheme.getColor(context, "agenda_selected_background_color");
         mSelectedItemTextColor = DynamicTheme.getColor(context, "agenda_selected_text_color");
         mItemRightMargin = mResources.getDimension(R.dimen.agenda_item_right_margin);
-        mIsTabletConfig = Utils.getConfigBool(mContext, R.bool.tablet_config);
+        mIsTabletConfig = LargeScreenLayoutRules.isLargeWindow(
+                mResources.getConfiguration().screenWidthDp);
 
         mTimeZone = Utils.getTimeZone(context, mTZUpdater);
         mAgendaListView = agendaListView;

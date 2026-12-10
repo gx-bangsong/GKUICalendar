@@ -304,10 +304,10 @@ public class AgendaByDayAdapter extends BaseAdapter {
                 Time eventDate = new Time(mTimeZone);
                 eventDate.setJulianDay(row.mDay);
                 holder.agendaDate.setText(String.format(Locale.getDefault(), "%d", eventDate.getDay()));
-                String dayLabel = Utils.getDayOfWeekString(row.mDay, mTodayJulianDay,
-                        eventDate.toMillis(), mContext)
-                        .replace("今天，", "").replace("今天, ", "")
-                        .replace("星期", "").replace("周", "");
+                int weekdayFlags = DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY;
+                String dayLabel = DateUtils.formatDateRange(mContext, mFormatter,
+                        eventDate.toMillis(), eventDate.toMillis(), weekdayFlags, mTimeZone)
+                        .toString();
                 holder.agendaDay.setText(dayLabel);
                 if (row.mDay == mTodayJulianDay) {
                     holder.agendaDate.setBackgroundResource(R.drawable.circle);

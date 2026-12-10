@@ -22,6 +22,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.PathInterpolator
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.properties.ReadWriteProperty
@@ -40,6 +41,8 @@ import com.android.calendar.Utils
 import com.android.calendar.lunar.LunarHelper
 import com.android.calendar.month.CellSlotMath
 import com.android.calendar.month.MonthGridAdapter
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -50,8 +53,8 @@ import kotlin.math.abs
 import ws.xsoh.etar.R
 
 /**
- * The month entry in its 月历＋日程 layout: the month grid above the schedule of the
- * selected day.
+ * The month entry in its 月历＋日程 layout: month grid and month chips above a split
+ * agenda for only the selected day.
  *
  * - Tapping a date only selects it and refreshes the list. It never switches view or
  *   creates an event.
@@ -115,6 +118,9 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
     private var gridClip: View by viewRef<View>()
     private var handle: View by viewRef<View>()
     private var dayTitle: TextView by viewRef<TextView>()
+    private var dateNumber: TextView by viewRef<TextView>()
+    private var monthChipScroll: HorizontalScrollView by viewRef<HorizontalScrollView>()
+    private var monthChipGroup: ChipGroup by viewRef<ChipGroup>()
     private var weekdayRow: LinearLayout by viewRef<LinearLayout>()
     private var gridView: RecyclerView by viewRef<RecyclerView>()
     private var listView: RecyclerView by viewRef<RecyclerView>()
@@ -161,8 +167,8 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         } else {
             selectedYmd[0] * 12 + selectedYmd[1] - 1
         }
-        displayYear = displayIndex / 12
-        displayMonth = displayIndex % 12
+        displayYear = Math.floorDiv(displayIndex, 12)
+        displayMonth = Math.floorMod(displayIndex, 12)
         pendingListPosition = state?.getInt(KEY_LIST_POSITION, -1) ?: -1
         if (state != null && state.containsKey(KEY_USER_EXPANDED)) {
             userExpanded = when (state.getInt(KEY_USER_EXPANDED)) {
@@ -189,6 +195,9 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         gridClip = view.findViewById(R.id.agenda_grid_clip)
         handle = view.findViewById(R.id.agenda_handle)
         dayTitle = view.findViewById(R.id.agenda_day_title)
+        dateNumber = view.findViewById(R.id.agenda_date_number)
+        monthChipScroll = view.findViewById(R.id.agenda_month_chip_scroll)
+        monthChipGroup = view.findViewById(R.id.agenda_month_chip_group)
         weekdayRow = view.findViewById(R.id.agenda_weekdays)
         gridView = view.findViewById(R.id.agenda_grid)
         listView = view.findViewById(R.id.agenda_list)
@@ -246,6 +255,7 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
 
         setUpHandle()
         buildWeekdayHeader()
+        renderMonthChips()
         body.addOnLayoutChangeListener(layoutListener)
         refreshMonth(reload = true)
         loadDay()
@@ -260,6 +270,8 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         contentStale = false
         LunarCache.evictAll()
         val context = requireContext()
+        renderMonthChips()
+        updateToolbarRelativeDate()
         val key = lunarSettingsKey(context)
         if (key != lunarKey) {
             // The lunar setting changed (mode, festivals, solar terms or full label). Old labels are
@@ -313,6 +325,13 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         handleVelocity?.recycle()
         handleVelocity = null
         super.onDestroy()
+    }
+
+    /** Re-evaluates today/yesterday labels when the app's midnight callback fires. */
+    fun refreshRelativeDateForToolbar() {
+        if (!isViewReady()) return
+        renderGrid()
+        updateToolbarRelativeDate()
     }
 
     override fun getSupportedEventTypes(): Long = EventType.GO_TO or EventType.EVENTS_CHANGED
@@ -413,13 +432,18 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
 
     private fun shiftMonth(delta: Int) {
         if (!isViewReady()) return
-        val index = displayYear * 12 + displayMonth + delta
-        displayYear = index / 12
-        displayMonth = index % 12
-        // Keep the same day of month when the new month has it, else its last day.
-        val maxDay = MonthGridMath.daysInMonth(displayYear, displayMonth)
-        val day = minOf(MonthGridMath.ymd(selectedJulian)[2], maxDay)
-        selectedJulian = MonthGridMath.julianDay(displayYear, displayMonth + 1, day)
+        showMonthIndex(displayYear * 12 + displayMonth + delta)
+    }
+
+    /** Selects a month chip while preserving the selected day number when possible. */
+    private fun showMonthIndex(index: Int) {
+        val (year, month) = MonthChipMath.yearMonth(index)
+        if (year == displayYear && month == displayMonth) return
+        val oldDay = MonthGridMath.ymd(selectedJulian)[2]
+        displayYear = year
+        displayMonth = month
+        val day = MonthChipMath.retainedDayOfMonth(oldDay, year, month)
+        selectedJulian = MonthGridMath.julianDay(year, month + 1, day)
         refreshMonth(reload = true)
         loadDay()
         sendSelectionToController()
@@ -430,7 +454,41 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         if (reload) monthData = null
         renderGrid()
         if (reload) loadMonth()
+        renderMonthChips()
         notifyToolbarMonth()
+    }
+
+    private fun renderMonthChips() {
+        if (!isViewReady()) return
+        val enabled = MonthAgendaSettings.showMonthChips(requireContext())
+        monthChipScroll.visibility = if (enabled) View.VISIBLE else View.GONE
+        monthChipGroup.removeAllViews()
+        if (!enabled) return
+
+        val center = displayYear * 12 + displayMonth
+        MonthChipMath.visibleMonthIndices(center).forEach { index ->
+            val (year, month) = MonthChipMath.yearMonth(index)
+            val date = GregorianCalendar(zone).apply { clear(); set(year, month, 1) }.time
+            val label = SimpleDateFormat(
+                AndroidDateFormat.getBestDateTimePattern(Locale.getDefault(), "yMMM"), Locale.getDefault()
+            ).apply { timeZone = zone }.format(date)
+            val chip = Chip(requireContext()).apply {
+                text = label
+                contentDescription = label
+                isCheckable = true
+                isChecked = index == center
+                isClickable = true
+                setOnClickListener { showMonthIndex(index) }
+            }
+            monthChipGroup.addView(chip)
+        }
+        monthChipScroll.post {
+            if (!isViewReady() || monthChipGroup.childCount < 4) return@post
+            val selected = monthChipGroup.getChildAt(MonthChipMath.MONTHS_EACH_SIDE)
+            monthChipScroll.scrollTo(
+                maxOf(0, selected.left - (monthChipScroll.width - selected.width) / 2), 0
+            )
+        }
     }
 
     /** The toolbar is the only place that shows the browsing month. */
@@ -440,6 +498,24 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
             set(displayYear, displayMonth, 1)
         }.timeInMillis
         (activity as? AllInOneActivity)?.onMonthAgendaTitleChanged(millis)
+        updateToolbarRelativeDate()
+    }
+
+    private fun updateToolbarRelativeDate() {
+        if (!isViewReady()) return
+        val offset = MonthChipMath.relativeDayOffset(julianOf(System.currentTimeMillis()), selectedJulian)
+        val label = if (offset == 0 || !MonthAgendaSettings.showRelativeDate(requireContext())) {
+            null
+        } else {
+            val now = System.currentTimeMillis()
+            DateUtils.getRelativeTimeSpanString(
+                now + offset.toLong() * DateUtils.DAY_IN_MILLIS,
+                now,
+                DateUtils.DAY_IN_MILLIS,
+                0
+            ).toString()
+        }
+        (activity as? AllInOneActivity)?.onMonthAgendaRelativeDateChanged(label)
     }
 
     private fun loadMonth() {
@@ -459,7 +535,17 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         if (!isViewReady()) return
         val julian = selectedJulian
         val generation = viewGeneration
-        dayTitle.text = dayTitleText(julian)
+        val ymd = MonthGridMath.ymd(julian)
+        val date = GregorianCalendar(zone).apply { clear(); set(ymd[0], ymd[1] - 1, ymd[2]) }.time
+        val locale = Locale.getDefault()
+        dateNumber.text = java.text.NumberFormat.getIntegerInstance(locale).format(ymd[2])
+        dateNumber.contentDescription = dayTitleText(julian)
+        val weekday = SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, "EEE"), locale)
+            .apply { timeZone = zone }.format(date)
+        val monthYear = SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, "yMMM"), locale)
+            .apply { timeZone = zone }.format(date)
+        dayTitle.text = "$weekday\n$monthYear"
+        updateToolbarRelativeDate()
         if (!keepVisible) {
             listAdapter.submit(emptyList())
             emptyView.visibility = View.GONE
@@ -596,19 +682,24 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         lastHeight = height
         val density = resources.displayMetrics.density
         val fontScale = resources.configuration.fontScale
-        wideLayout = width / density >= WIDE_MIN_WIDTH_DP && width > height
+        wideLayout = width / density >= WIDE_MIN_WIDTH_DP
         val bodyWidth = body.width
         val bodyHeight = body.height
         val maxCell = dp(MAX_CELL_DP)
         val matchParent = LinearLayout.LayoutParams.MATCH_PARENT
-        // Fixed chrome is measured where it has text, so a large font is counted.
+        // Fixed grid chrome is measured where possible; include the optional chip row in the
+        // available-height calculation so it never steals space from the selected-day schedule.
         val weekdayPx = weekdayRow.height.takeIf { it > 0 } ?: dp(WEEKDAY_HEIGHT_DP)
+        val chipPx = if (monthChipScroll.visibility == View.VISIBLE) {
+            monthChipScroll.height.takeIf { it > 0 } ?: dp(MONTH_CHIP_HEIGHT_DP)
+        } else 0
+        val gridHeaderPx = weekdayPx + chipPx
         val lunarRow = CellSlotMath.minRowHeightPx(density, fontScale, true)
         val plainRow = CellSlotMath.minRowHeightPx(density, fontScale, false)
 
         if (wideLayout) {
             cancelExpandAnimation()
-            val plan = PanelMath.planLayout(bodyHeight, weekdayPx, 0, ROWS, lunarRow, plainRow, lunarOn)
+            val plan = PanelMath.planLayout(bodyHeight, gridHeaderPx, 0, ROWS, lunarRow, plainRow, lunarOn)
             lunarShown = plan.lunarShown
             val rowMin = if (lunarShown) lunarRow else plainRow
             body.orientation = LinearLayout.HORIZONTAL
@@ -622,7 +713,7 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
             dayColumn.layoutParams = LinearLayout.LayoutParams(0, matchParent, 1f)
             handle.visibility = View.GONE
             autoCollapsed = false
-            cellHeightPx = ((bodyHeight - weekdayPx) / ROWS).coerceIn(rowMin, maxOf(rowMin, maxCell))
+            cellHeightPx = ((bodyHeight - gridHeaderPx) / ROWS).coerceIn(rowMin, maxOf(rowMin, maxCell))
             progress = 1f
         } else {
             body.orientation = LinearLayout.VERTICAL
@@ -635,16 +726,19 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
             )
             dayColumn.layoutParams = LinearLayout.LayoutParams(matchParent, 0, 1f)
             handle.visibility = View.VISIBLE
-            val titlePx = dayTitle.height.takeIf { it > 0 } ?: dp(TITLE_HEIGHT_DP)
-            val chromePx = weekdayPx + dp(HANDLE_DP) + titlePx
+            val chromePx = gridHeaderPx + dp(HANDLE_DP)
             val listMinPx = dp(LIST_MIN_DP)
             val plan = PanelMath.planLayout(bodyHeight, chromePx, listMinPx, ROWS, lunarRow, plainRow, lunarOn)
             lunarShown = plan.lunarShown
             autoCollapsed = plan.autoCollapsed
             val rowMin = if (lunarShown) lunarRow else plainRow
-            // Half of the body, but never more than what the list leaves over.
-            val gridCap = minOf(bodyHeight * 0.5f, (bodyHeight - chromePx - listMinPx).toFloat())
-            cellHeightPx = ((gridCap - weekdayPx) / ROWS).toInt().coerceIn(rowMin, maxOf(rowMin, maxCell))
+            // Cap the full grid column (header plus rows) at half the body, while preserving
+            // the handle and the selected-day area below it.
+            val gridCap = minOf(
+                bodyHeight * 0.5f,
+                (bodyHeight - dp(HANDLE_DP) - listMinPx).toFloat()
+            )
+            cellHeightPx = ((gridCap - gridHeaderPx) / ROWS).toInt().coerceIn(rowMin, maxOf(rowMin, maxCell))
             cancelExpandAnimation()
             progress = if (PanelMath.isExpanded(userExpanded, autoCollapsed)) 1f else 0f
         }
@@ -1014,7 +1108,7 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         private const val WEEKDAY_HEIGHT_DP = 28
         private const val MAX_GRID_WIDTH_DP = 560
         private const val HANDLE_DP = 48
-        private const val TITLE_HEIGHT_DP = 48
+        private const val MONTH_CHIP_HEIGHT_DP = 48
         /** Experimental: the least room the schedule list keeps when the grid is expanded. */
         private const val LIST_MIN_DP = 120
         private const val ROWS = 6

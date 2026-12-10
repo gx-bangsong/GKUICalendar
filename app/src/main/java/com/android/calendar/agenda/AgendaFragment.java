@@ -34,6 +34,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.android.calendar.CalendarController;
+import com.android.calendar.LargeScreenLayoutRules;
 import com.android.calendar.CalendarController.EventInfo;
 import com.android.calendar.CalendarController.EventType;
 import com.android.calendar.CalendarController.ViewType;
@@ -130,10 +131,10 @@ public class AgendaFragment extends Fragment implements CalendarController.Event
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         mController = CalendarController.getInstance(mActivity);
-        mShowEventDetailsWithAgenda =
-            Utils.getConfigBool(mActivity, R.bool.show_event_details_with_agenda);
-        mIsTabletConfig =
-            Utils.getConfigBool(mActivity, R.bool.tablet_config);
+        mIsTabletConfig = LargeScreenLayoutRules.isLargeWindow(
+                mActivity.getResources().getConfiguration().screenWidthDp);
+        mShowEventDetailsWithAgenda = (mCardStyle && mIsTabletConfig)
+                || Utils.getConfigBool(mActivity, R.bool.show_event_details_with_agenda);
         if (icicle != null) {
             mCardStyle = icicle.getBoolean(BUNDLE_KEY_CARD_STYLE, mCardStyle);
             long prevTime = icicle.getLong(BUNDLE_KEY_RESTORE_TIME, -1);
@@ -151,7 +152,10 @@ public class AgendaFragment extends Fragment implements CalendarController.Event
             Bundle savedInstanceState) {
 
 
-        int screenWidth = mActivity.getResources().getDisplayMetrics().widthPixels;
+        int screenWidthDp = mActivity.getResources().getConfiguration().screenWidthDp;
+        int screenWidth = screenWidthDp > 0
+                ? Math.round(screenWidthDp * mActivity.getResources().getDisplayMetrics().density)
+                : mActivity.getResources().getDisplayMetrics().widthPixels;
         View v = inflater.inflate(R.layout.agenda_fragment, null);
 
         mAgendaListView = (AgendaListView)v.findViewById(R.id.agenda_events_list);
