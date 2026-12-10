@@ -63,11 +63,23 @@ jobs:
             adb -s emulator-5554 emu kill >/dev/null 2>&1 || kill "$emulator_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
-          timeout 300s adb -s emulator-5554 wait-for-device
-          boot_deadline=$((SECONDS + 300))
+          sleep 10
+          if ! kill -0 "$emulator_pid" 2>/dev/null; then
+            echo 'Emulator process exited before adb connected.'
+            cat "$emulator_log"
+            exit 1
+          fi
+          if ! timeout 180s adb -s emulator-5554 wait-for-device; then
+            echo 'adb did not connect to the emulator within 180 seconds.'
+            adb devices -l || true
+            tail -n 200 "$emulator_log"
+            exit 1
+          fi
+          boot_deadline=$((SECONDS + 180))
           until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
             if [ "$SECONDS" -ge "$boot_deadline" ]; then
-              echo 'Emulator did not finish booting within 300 seconds.'
+              echo 'Emulator did not finish booting within 180 seconds.'
+              adb devices -l || true
               tail -n 200 "$emulator_log"
               exit 1
             fi
