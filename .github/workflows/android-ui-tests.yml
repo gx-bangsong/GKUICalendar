@@ -48,7 +48,8 @@ jobs:
           EXPECTED_APPLICATION_ID: ${{ matrix.expected_application_id }}
         run: |
           set -euo pipefail
-          mkdir -p "artifacts/test-logs/$DISTRIBUTION" "artifacts/screenshots/$DISTRIBUTION"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME" "artifacts/test-logs/$DISTRIBUTION" "artifacts/screenshots/$DISTRIBUTION"
           emulator_log="artifacts/test-logs/$DISTRIBUTION/emulator.log"
           gradle_log="artifacts/test-logs/$DISTRIBUTION/gradle.log"
           if ! avdmanager create avd --force --name calendar-tablet \
@@ -59,6 +60,11 @@ jobs:
             exit 1
           fi
           cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
+          avd_list=$("$ANDROID_HOME/emulator/emulator" -list-avds)
+          if ! grep -Fxq calendar-tablet <<< "$avd_list"; then
+            echo "::error title=AVD list::${avd_list//%/%25}"
+            exit 1
+          fi
           "$ANDROID_HOME/emulator/emulator" -port 5554 -avd calendar-tablet \
             -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim \
             -camera-back none -camera-front none -accel on > "$emulator_log" 2>&1 &
