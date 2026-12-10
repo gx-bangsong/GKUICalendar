@@ -53,8 +53,7 @@
                     android:layout_height="40dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="@string/large_view_agenda"
-                    app:checkable="true" />
+                    android:text="@string/large_view_agenda" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/large_view_day"
@@ -63,8 +62,7 @@
                     android:layout_height="40dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="@string/large_view_day"
-                    app:checkable="true" />
+                    android:text="@string/large_view_day" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/large_view_week"
@@ -73,8 +71,7 @@
                     android:layout_height="40dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="@string/large_view_week"
-                    app:checkable="true" />
+                    android:text="@string/large_view_week" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/large_view_month"
@@ -83,8 +80,7 @@
                     android:layout_height="40dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="@string/large_view_month"
-                    app:checkable="true" />
+                    android:text="@string/large_view_month" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </com.google.android.material.appbar.AppBarLayout>
 
