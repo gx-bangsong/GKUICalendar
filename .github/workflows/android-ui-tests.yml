@@ -35,9 +35,11 @@ jobs:
         with:
           packages: platform-tools emulator platforms;android-36 build-tools;36.0.0
 
-      - name: Verify Linux KVM acceleration
+      - name: Enable and verify Linux KVM acceleration
         run: |
           test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -accel-check
 
       - name: Run calendar screenshot tests on a tablet emulator
