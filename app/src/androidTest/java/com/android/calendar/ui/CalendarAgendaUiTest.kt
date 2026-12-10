@@ -47,7 +47,7 @@ class CalendarAgendaUiTest {
                 R.id.agenda_month_chip_group
             ).childCount)
         }
-        if (targetContext.resources.configuration.screenWidthDp >= 600) {
+        if (activity.resources.configuration.screenWidthDp >= 600) {
             captureScreenshot("month-agenda.png")
         }
         activity.finish()
@@ -123,8 +123,9 @@ class CalendarAgendaUiTest {
             startMillis = 1_730_000_000_000L
             endMillis = startMillis + 60 * 60 * 1000L
         }
-        val adapter = MonthAgendaAdapter(targetContext, "UTC") {}
-        val parent = RecyclerView(targetContext)
+        val activity = launchMonthAgenda()
+        val adapter = MonthAgendaAdapter(activity, "UTC") {}
+        val parent = RecyclerView(activity)
         lateinit var holder: RecyclerView.ViewHolder
         instrumentation.runOnMainSync {
             adapter.submit(listOf(AgendaItem.Entry(event)))
@@ -141,6 +142,7 @@ class CalendarAgendaUiTest {
             R.id.agenda_event_location
         ).text.toString())
         assertTrue(card.radius > 0f)
+        activity.finish()
     }
 
     private fun launchMonthAgenda(
@@ -165,6 +167,9 @@ class CalendarAgendaUiTest {
                 "pm grant $packageName $permission"
             ).close()
         }
+        instrumentation.uiAutomation.executeShellCommand(
+            "appops set $packageName SCHEDULE_EXACT_ALARM allow"
+        ).close()
 
         val launchIntent = targetContext.packageManager
             .getLaunchIntentForPackage(packageName)
@@ -174,7 +179,7 @@ class CalendarAgendaUiTest {
     }
 
     private fun waitFor(viewId: String): Boolean =
-        device.wait(Until.hasObject(By.res(viewId)), 20_000)
+        device.wait(Until.hasObject(By.res(targetContext.packageName, viewId)), 20_000)
 
     private fun captureScreenshot(fileName: String) {
         instrumentation.waitForIdleSync()
