@@ -33,7 +33,7 @@ jobs:
       - name: Install Android SDK build components
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools emulator platforms;android-36 build-tools;36.0.0
+          packages: platform-tools emulator platforms;android-36 build-tools;36.0.0 system-images;android-35;google_apis;x86_64
 
       - name: Enable and verify Linux KVM acceleration
         run: |
@@ -43,31 +43,52 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -accel-check
 
       - name: Run calendar screenshot tests on a tablet emulator
-        uses: reactivecircus/android-emulator-runner@v2
         env:
           DISTRIBUTION: ${{ matrix.distribution }}
           EXPECTED_APPLICATION_ID: ${{ matrix.expected_application_id }}
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_c
-          emulator-boot-timeout: 300
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none -camera-front none -accel on
-          script: |
-            set +e
-            mkdir -p artifacts/test-logs/$DISTRIBUTION artifacts/screenshots/$DISTRIBUTION
-            ./gradlew -Pdistribution="$DISTRIBUTION" connectedDebugAndroidTest --stacktrace \
-              > "artifacts/test-logs/$DISTRIBUTION/gradle.log" 2>&1
-            test_status=$?
-            cat "artifacts/test-logs/$DISTRIBUTION/gradle.log"
-            adb pull "/sdcard/Android/data/$EXPECTED_APPLICATION_ID/files/ui-screenshots" \
-              "artifacts/screenshots/$DISTRIBUTION" || true
-            if [ "$test_status" -ne 0 ]; then exit "$test_status"; fi
-            APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-            actual_application_id=$("$APK_ANALYZER" manifest application-id app/build/outputs/apk/debug/app-debug.apk)
-            test "$actual_application_id" = "$EXPECTED_APPLICATION_ID"
+        run: |
+          set -euo pipefail
+          mkdir -p "artifacts/test-logs/$DISTRIBUTION" "artifacts/screenshots/$DISTRIBUTION"
+          emulator_log="artifacts/test-logs/$DISTRIBUTION/emulator.log"
+          gradle_log="artifacts/test-logs/$DISTRIBUTION/gradle.log"
+          avdmanager create avd --force --name calendar-tablet \
+            --package 'system-images;android-35;google_apis;x86_64' --device pixel_c \
+            > "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" 2>&1
+          cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
+          "$ANDROID_HOME/emulator/emulator" -port 5554 -avd calendar-tablet \
+            -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim \
+            -camera-back none -camera-front none -accel on > "$emulator_log" 2>&1 &
+          emulator_pid=$!
+          cleanup() {
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || kill "$emulator_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          timeout 300s adb -s emulator-5554 wait-for-device
+          boot_deadline=$((SECONDS + 300))
+          until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
+            if [ "$SECONDS" -ge "$boot_deadline" ]; then
+              echo 'Emulator did not finish booting within 300 seconds.'
+              tail -n 200 "$emulator_log"
+              exit 1
+            fi
+            sleep 5
+          done
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+
+          set +e
+          ./gradlew -Pdistribution="$DISTRIBUTION" connectedDebugAndroidTest --stacktrace > "$gradle_log" 2>&1
+          test_status=$?
+          set -e
+          cat "$gradle_log"
+          adb -s emulator-5554 pull "/sdcard/Android/data/$EXPECTED_APPLICATION_ID/files/ui-screenshots" \
+            "artifacts/screenshots/$DISTRIBUTION" || true
+          if [ "$test_status" -ne 0 ]; then exit "$test_status"; fi
+          APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          actual_application_id=$("$APK_ANALYZER" manifest application-id app/build/outputs/apk/debug/app-debug.apk)
+          test "$actual_application_id" = "$EXPECTED_APPLICATION_ID"
 
       - name: Upload test logs
         if: always()
