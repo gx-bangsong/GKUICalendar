@@ -48,9 +48,7 @@ class CalendarAgendaUiTest {
                 R.id.agenda_month_chip_group
             ).childCount)
         }
-        if (activity.resources.configuration.screenWidthDp >= 600) {
-            captureScreenshot("month-agenda.png")
-        }
+        captureScreenshot("month-agenda.png")
         activity.finish()
     }
 
@@ -108,9 +106,7 @@ class CalendarAgendaUiTest {
         instrumentation.runOnMainSync {
             assertNotNull(activity.findViewById(R.id.agenda_events_list))
         }
-        if (targetContext.resources.configuration.screenWidthDp >= 600) {
-            captureScreenshot("standalone-agenda.png")
-        }
+        captureScreenshot("standalone-agenda.png")
         activity.finish()
     }
 
