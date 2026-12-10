@@ -56,15 +56,25 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -camera-front none -accel on
           script: |
             set +e
-            ./gradlew -Pdistribution="$DISTRIBUTION" connectedDebugAndroidTest --stacktrace
+            mkdir -p artifacts/test-logs/$DISTRIBUTION artifacts/screenshots/$DISTRIBUTION
+            ./gradlew -Pdistribution="$DISTRIBUTION" connectedDebugAndroidTest --stacktrace \
+              > "artifacts/test-logs/$DISTRIBUTION/gradle.log" 2>&1
             test_status=$?
-            mkdir -p artifacts/screenshots/$DISTRIBUTION
+            cat "artifacts/test-logs/$DISTRIBUTION/gradle.log"
             adb pull "/sdcard/Android/data/$EXPECTED_APPLICATION_ID/files/ui-screenshots" \
               "artifacts/screenshots/$DISTRIBUTION" || true
             if [ "$test_status" -ne 0 ]; then exit "$test_status"; fi
             APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
             actual_application_id=$("$APK_ANALYZER" manifest application-id app/build/outputs/apk/debug/app-debug.apk)
             test "$actual_application_id" = "$EXPECTED_APPLICATION_ID"
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: calendar-test-logs-${{ matrix.distribution }}
+          path: artifacts/test-logs/${{ matrix.distribution }}/**
+          if-no-files-found: warn
 
       - name: Upload screenshots
         if: always()
