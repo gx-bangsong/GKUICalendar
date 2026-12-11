@@ -20,7 +20,6 @@
     <string name="almanac_ji_label">忌</string>
     <string name="almanac_yi_fmt">宜：%1$s</string>
     <string name="almanac_ji_fmt">忌：%1$s</string>
-    <string name="almanac_none">None listed</string>
 
     <string name="sub_shift_name">Shift assistant</string>
     <string name="sub_shift_summary">Rotation shifts on duty / rest days</string>
