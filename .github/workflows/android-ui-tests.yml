@@ -111,6 +111,8 @@ jobs:
           test_status=$?
           set -e
           cat "$gradle_log"
+          adb -s emulator-5554 exec-out screencap -p \
+            > "artifacts/screenshots/$DISTRIBUTION/emulator-final.png" || true
           adb -s emulator-5554 pull "/sdcard/Android/data/$EXPECTED_APPLICATION_ID/files/ui-screenshots" \
             "artifacts/screenshots/$DISTRIBUTION" || true
           if [ "$test_status" -ne 0 ]; then
