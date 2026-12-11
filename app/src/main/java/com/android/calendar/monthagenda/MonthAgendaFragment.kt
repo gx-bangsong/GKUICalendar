@@ -472,6 +472,7 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
             val date = GregorianCalendar(zone).apply { clear(); set(year, month, 1) }.time
             val label = DateUtils.formatDateRange(
                 requireContext(),
+                null,
                 date.time,
                 date.time,
                 DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or
