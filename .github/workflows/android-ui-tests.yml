@@ -116,7 +116,7 @@ jobs:
           adb -s emulator-5554 pull "/sdcard/Android/data/$EXPECTED_APPLICATION_ID/files/ui-screenshots" \
             "artifacts/screenshots/$DISTRIBUTION" || true
           if [ "$test_status" -ne 0 ]; then
-            diagnostic=$(grep -Ei 'error:|AAPT|Could not|not found|failed|exception' "$gradle_log" | head -n 30 | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            diagnostic=$(grep -Ei '(^|[[:space:]])e:|error:|AAPT|Could not|not found|failed|exception' "$gradle_log" | head -n 40 | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
             echo "::error title=Gradle failure details::$diagnostic"
             exit "$test_status"
           fi
