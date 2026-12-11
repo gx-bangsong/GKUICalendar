@@ -8,6 +8,20 @@
     <string name="sub_lunar_name">农历</string>
     <string name="sub_lunar_summary">节日前后自动显示农历</string>
 
+    <string name="sub_almanac_name">万年历宜忌</string>
+    <string name="sub_almanac_summary">在日程中显示每日宜忌</string>
+    <string name="sub_almanac_summary_enabled">显示：%1$s</string>
+    <string name="sub_almanac_summary_disabled">宜和忌均已隐藏</string>
+    <string name="almanac_settings_heading">每日宜忌内容</string>
+    <string name="almanac_settings_summary">选择要在日程卡片中显示的建议。</string>
+    <string name="almanac_show_yi">显示宜</string>
+    <string name="almanac_show_ji">显示忌</string>
+    <string name="almanac_yi_label">宜</string>
+    <string name="almanac_ji_label">忌</string>
+    <string name="almanac_yi_fmt">宜：%1$s</string>
+    <string name="almanac_ji_fmt">忌：%1$s</string>
+    <string name="almanac_none">无</string>
+
     <string name="sub_shift_name">轮班助手</string>
     <string name="sub_shift_summary">三班倒 · 排班提醒</string>
 

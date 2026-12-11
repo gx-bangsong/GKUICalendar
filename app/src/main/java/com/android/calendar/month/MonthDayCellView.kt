@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
+import ws.xsoh.etar.R
 
 /**
  * One day cell of the month grid, with three slots from top to bottom: the day number,
@@ -90,13 +91,19 @@ class MonthDayCellView(context: Context) : MaterialCardView(context) {
     fun bind(cell: MonthGridAdapter.Cell, cellHeightPx: Int) {
         val density = resources.displayMetrics.density
         val fontScale = resources.configuration.fontScale
-        val surface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.WHITE)
+        val surface = MaterialColors.getColor(
+            this, R.attr.month_agenda_background_color,
+            MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.WHITE)
+        )
         val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
         val onSurfaceVariant = MaterialColors.getColor(
             this, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY
         )
         val primary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary, Color.BLUE)
-        val onPrimary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary, Color.WHITE)
+        val selectedFill = MaterialColors.getColor(this, R.attr.month_agenda_selection_color, primary)
+        val onSelectedFill = MaterialColors.getColor(
+            this, R.attr.month_agenda_selection_text_color, Color.WHITE
+        )
         setCardBackgroundColor(surface)
 
         // Day slot: the state marker hugs the numeral rather than filling the calendar cell.
@@ -106,13 +113,13 @@ class MonthDayCellView(context: Context) : MaterialCardView(context) {
         dayLabel.alpha = if (cell.currentMonth) 1f else 0.5f
         dayLabel.setTextColor(
             when {
-                cell.selected -> onPrimary
+                cell.selected -> onSelectedFill
                 cell.currentMonth -> onSurface
                 else -> onSurfaceVariant
             }
         )
         dayLabel.background = when {
-            cell.selected -> circle(primary, Color.TRANSPARENT, 0)
+            cell.selected -> circle(selectedFill, Color.TRANSPARENT, 0)
             cell.today -> circle(Color.TRANSPARENT, primary, dp(1))
             else -> null
         }

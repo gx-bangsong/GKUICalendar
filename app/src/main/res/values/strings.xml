@@ -980,6 +980,14 @@
         <item quantity="one">%d event</item>
         <item quantity="other">%d events</item>
     </plurals>
+    <plurals name="month_agenda_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="month_agenda_days_after">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
     <string name="agenda_handle_description">Drag or tap to show or hide the month</string>
     <string name="agenda_handle_toggle_action">Show or hide month</string>
     <string name="agenda_state_expanded">Month shown</string>

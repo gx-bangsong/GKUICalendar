@@ -1381,12 +1381,22 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
 
     /** Called by the month-agenda layout when the browsing month or selected date changes. */
     public void onMonthAgendaTitleChanged(long timeMillis) {
-        refreshActionbarTitle(timeMillis);
+        if (mCalendarToolbarHandler != null) {
+            mCalendarToolbarHandler.setMonthAgendaTime(timeMillis);
+        } else {
+            refreshActionbarTitle(timeMillis);
+        }
         if (mIsTabletConfig && mToolbar != null) {
             Locale locale = Locale.getDefault();
+            TimeZone zone = TimeZone.getTimeZone(mTimeZone);
+            Calendar selected = Calendar.getInstance(zone, locale);
+            selected.setTimeInMillis(timeMillis);
+            Calendar today = Calendar.getInstance(zone, locale);
+            String skeleton = selected.get(Calendar.YEAR) == today.get(Calendar.YEAR)
+                    ? "MMMM" : "yMMMM";
             SimpleDateFormat monthFormat = new SimpleDateFormat(
-                    DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale);
-            monthFormat.setTimeZone(TimeZone.getTimeZone(mTimeZone));
+                    DateFormat.getBestDateTimePattern(locale, skeleton), locale);
+            monthFormat.setTimeZone(zone);
             mMonthAgendaToolbarTitle = monthFormat.format(new Date(timeMillis));
             mToolbar.setTitle(mMonthAgendaToolbarTitle);
         }

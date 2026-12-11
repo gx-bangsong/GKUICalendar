@@ -27,8 +27,8 @@ Status: project constraints for the 月历＋日程 work. These are project deci
 
 ## 4. Toolbar
 
-- The Toolbar shows the browsing year-month. In 月历＋日程 only, it may append the selected date's localized relative-day label inline; the label is hidden for today and can be disabled independently in General settings. It has exactly one 今天.
-- No fixed 月历＋当天日程 caption. No in-page month title or prev/next buttons. A horizontal strip below the grid shows seven month chips (three before, the browsing month, and three after); the strip can be disabled independently in General settings.
+- The Toolbar shows the browsing month. It omits the year when browsing the current year and includes the year for another year. In 月历＋日程 only, it may append the selected date's civil-day distance inline (for example, “3 天前” / “3 天后”; today is “今天”); it never substitutes a formatted calendar date for that distance. The distance can be disabled independently in General settings. The Toolbar has exactly one 今天 action.
+- No fixed 月历＋当天日程 caption. No in-page month title or prev/next buttons. A horizontal strip below the grid shows seven month chips (three before, the browsing month, and three after); each chip identifies its year as well as month. The strip can be disabled independently in General settings.
 - Selecting a month chip preserves the selected day number, clamping to the target month's last day when necessary. 今天 updates the browse month, the selected date, the day list, the FAB date, month chips, and relative-day label together.
 
 ## 5. Month swipe
@@ -42,6 +42,7 @@ Status: project constraints for the 月历＋日程 work. These are project deci
 ## 6. Schedule area and handle
 
 - The selected-date area is split: a fixed date column on the left and the selected day's event cards or empty state on the right. The selected day is the only loaded day; this is not an all-month event stream.
+- In the date column, the localized weekday appears above the large day number. Do not append the month/year there; the browsing month already appears in the Toolbar. The date column has no hard vertical divider.
 - The handle is a small rounded bar at the top centre of the schedule area. Its touch target is at least 48dp.
 - Drag up collapses the grid to the selected week. Drag down expands it. On release the state snaps by position (halfway) or by fling velocity (800 px/s).
 - A tap on the handle toggles the state. No long-press is required.
@@ -88,8 +89,8 @@ This is a project decision made in this round. It has not been checked on device
 - Large font grows the row, up to the room the layout allows. When the room is not enough, the lunar slot is hidden before the grid is collapsed. The schedule list is never squeezed below its minimum.
 - The lunar label may shrink its width (one line) to fit a cell. That is a width fallback, not evidence of large-font support.
 - Multiple events show as dots in the dot row, up to three.
-- Enabled subscription daily content (birthdays, work shifts, rest days) appears as cards in the schedule area. Every matching birthday and rest day is shown. The cards do not open the subscription management page.
-- Calendar events in 月历＋日程 use the same 事件色卡 as the standalone 议程 view: the event color fills the rounded card, text uses the higher-contrast theme foreground, and title, time, and available location remain visible. Subscription cards remain separate surface-colored cards.
+- Enabled subscription daily content (birthdays, work shifts, rest days, and 万年历宜忌) appears as cards in the schedule area. Every matching birthday and rest day is shown. Almanac content is a separate subscription provider, with independent 宜 and 忌 controls; enabling/disabling it does not change lunar labels. Cards do not open the subscription management page.
+- Calendar events in 月历＋日程 use the same 事件色卡 as the standalone 议程 view: the event color fills the rounded card, text uses the higher-contrast theme foreground, and title, time, and available location remain visible. Subscription cards use a related rounded, low-elevation surface style. The month-agenda selection and month chips use the theme's soft secondary-container state, with clear contrast in light and dark themes.
 - When the user returns from another screen (settings, subscriptions, birthdays, shifts), the lunar labels, the month markers, and the day list are reloaded. The month, the selection, and the list position are kept.
 
 ## 10. Lifecycle

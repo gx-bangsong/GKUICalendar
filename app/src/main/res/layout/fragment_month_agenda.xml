@@ -6,7 +6,7 @@
     android:id="@+id/agenda_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="?attr/month_agenda_background_color"
     android:orientation="vertical">
 
     <LinearLayout
@@ -109,6 +109,14 @@
                     android:paddingEnd="6dp">
 
                     <TextView
+                        android:id="@+id/agenda_day_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
                         android:id="@+id/agenda_date_number"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -116,22 +124,7 @@
                         android:includeFontPadding="false"
                         android:textAppearance="?attr/textAppearanceHeadlineMedium"
                         android:textColor="?attr/colorOnSurface" />
-
-                    <TextView
-                        android:id="@+id/agenda_day_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:paddingTop="4dp"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-
-                <View
-                    android:id="@+id/agenda_date_divider"
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:background="?attr/colorOutlineVariant" />
 
                 <FrameLayout
                     android:id="@+id/agenda_list_frame"

@@ -43,10 +43,17 @@ class CalendarAgendaUiTest {
             assertNotNull(activity.findViewById(R.id.agenda_list))
             assertNotNull(activity.findViewById(R.id.agenda_month_chip_scroll))
             assertNotNull(activity.findViewById(R.id.agenda_date_column))
-            assertNotNull(activity.findViewById(R.id.agenda_date_number))
-            assertEquals(7, activity.findViewById<com.google.android.material.chip.ChipGroup>(
+            val weekday = activity.findViewById<android.widget.TextView>(R.id.agenda_day_title)
+            val dateNumber = activity.findViewById<android.widget.TextView>(R.id.agenda_date_number)
+            assertTrue("weekday should appear above the date number", weekday.y < dateNumber.y)
+            assertTrue("weekday label should not contain a second line", !weekday.text.contains("\n"))
+            val monthChips = activity.findViewById<com.google.android.material.chip.ChipGroup>(
                 R.id.agenda_month_chip_group
-            ).childCount)
+            )
+            assertEquals(7, monthChips.childCount)
+            val selectedMonthChip = monthChips.getChildAt(3) as com.google.android.material.chip.Chip
+            assertTrue("month chip should identify its year",
+                selectedMonthChip.text.contains(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR).toString()))
         }
         captureScreenshot("month-agenda.png")
         activity.finish()

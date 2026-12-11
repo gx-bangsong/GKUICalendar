@@ -7,6 +7,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract.Attendees
@@ -469,15 +470,43 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         MonthChipMath.visibleMonthIndices(center).forEach { index ->
             val (year, month) = MonthChipMath.yearMonth(index)
             val date = GregorianCalendar(zone).apply { clear(); set(year, month, 1) }.time
-            val label = SimpleDateFormat(
-                AndroidDateFormat.getBestDateTimePattern(Locale.getDefault(), "yMMM"), Locale.getDefault()
-            ).apply { timeZone = zone }.format(date)
+            val label = DateUtils.formatDateRange(
+                requireContext(),
+                date.time,
+                date.time,
+                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or
+                    DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
+                zone.id
+            ).toString()
             val chip = Chip(requireContext()).apply {
                 text = label
                 contentDescription = label
                 isCheckable = true
                 isChecked = index == center
                 isClickable = true
+                isCheckedIconVisible = false
+                chipCornerRadius = dp(18).toFloat()
+                chipStrokeWidth = 0f
+                val selectedBackground = MaterialColors.getColor(
+                    this, R.attr.month_agenda_selection_color, 0xFFDDECC1.toInt()
+                )
+                val restingBackground = MaterialColors.getColor(
+                    this, R.attr.month_agenda_chip_background_color, 0xFFF7F7ED.toInt()
+                )
+                val selectedText = MaterialColors.getColor(
+                    this, R.attr.month_agenda_selection_text_color, 0xFF26321D.toInt()
+                )
+                val restingText = MaterialColors.getColor(
+                    this, com.google.android.material.R.attr.colorOnSurface, 0xFF252820.toInt()
+                )
+                chipBackgroundColor = ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(selectedBackground, restingBackground)
+                )
+                setTextColor(ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(selectedText, restingText)
+                ))
                 setOnClickListener { showMonthIndex(index) }
             }
             monthChipGroup.addView(chip)
@@ -504,16 +533,17 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
     private fun updateToolbarRelativeDate() {
         if (!isViewReady()) return
         val offset = MonthChipMath.relativeDayOffset(julianOf(System.currentTimeMillis()), selectedJulian)
-        val label = if (offset == 0 || !MonthAgendaSettings.showRelativeDate(requireContext())) {
+        val label = if (!MonthAgendaSettings.showRelativeDate(requireContext())) {
             null
+        } else if (offset == 0) {
+            getString(R.string.today)
         } else {
-            val now = System.currentTimeMillis()
-            DateUtils.getRelativeTimeSpanString(
-                now + offset.toLong() * DateUtils.DAY_IN_MILLIS,
-                now,
-                DateUtils.DAY_IN_MILLIS,
-                0
-            ).toString()
+            val resource = if (offset < 0) {
+                R.plurals.month_agenda_days_ago
+            } else {
+                R.plurals.month_agenda_days_after
+            }
+            resources.getQuantityString(resource, kotlin.math.abs(offset), kotlin.math.abs(offset))
         }
         (activity as? AllInOneActivity)?.onMonthAgendaRelativeDateChanged(label)
     }
@@ -536,15 +566,14 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         val julian = selectedJulian
         val generation = viewGeneration
         val ymd = MonthGridMath.ymd(julian)
-        val date = GregorianCalendar(zone).apply { clear(); set(ymd[0], ymd[1] - 1, ymd[2]) }.time
         val locale = Locale.getDefault()
         dateNumber.text = java.text.NumberFormat.getIntegerInstance(locale).format(ymd[2])
         dateNumber.contentDescription = dayTitleText(julian)
-        val weekday = SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, "EEE"), locale)
-            .apply { timeZone = zone }.format(date)
-        val monthYear = SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, "yMMM"), locale)
-            .apply { timeZone = zone }.format(date)
-        dayTitle.text = "$weekday\n$monthYear"
+        val weekday = GregorianCalendar(zone).apply {
+            clear()
+            set(ymd[0], ymd[1] - 1, ymd[2])
+        }.get(Calendar.DAY_OF_WEEK)
+        dayTitle.text = DateUtils.getDayOfWeekString(weekday, DateUtils.LENGTH_SHORT)
         updateToolbarRelativeDate()
         if (!keepVisible) {
             listAdapter.submit(emptyList())
