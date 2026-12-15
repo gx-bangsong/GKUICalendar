@@ -121,7 +121,10 @@ jobs:
           fi
           APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           actual_application_id=$("$APK_ANALYZER" manifest application-id app/build/outputs/apk/debug/app-debug.apk)
-          test "$actual_application_id" = "$EXPECTED_APPLICATION_ID"
+          if [[ "$actual_application_id" != "$EXPECTED_APPLICATION_ID" ]]; then
+            echo "::error title=Unexpected APK application ID::Expected $EXPECTED_APPLICATION_ID but built $actual_application_id for $DISTRIBUTION."
+            exit 1
+          fi
 
       - name: Upload test logs
         if: always()

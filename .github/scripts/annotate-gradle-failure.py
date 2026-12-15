@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
@@ -63,10 +64,51 @@ def main() -> int:
     if not selected:
         selected = [line for line in lines[-40:] if line]
 
+    # JUnit XML carries the assertion and test name even when Gradle's console
+    # output only says that a suite failed. Search both JVM and connected-test
+    # report locations so the same helper gives actionable diagnostics for the
+    # build and emulator workflows.
+    report_roots = (
+        Path("app/build/test-results"),
+        Path("app/build/outputs/androidTest-results/connected"),
+        Path("app/build/reports/androidTests/connected"),
+    )
+    failures: list[tuple[str, str]] = []
+    for root in report_roots:
+        if not root.exists():
+            continue
+        for report in root.rglob("*.xml"):
+            try:
+                suite = ET.parse(report).getroot()
+            except (ET.ParseError, OSError):
+                continue
+            for testcase in suite.iter("testcase"):
+                for result in list(testcase):
+                    if result.tag not in {"failure", "error"}:
+                        continue
+                    test_name = ".".join(
+                        part for part in (testcase.get("classname"), testcase.get("name")) if part
+                    ) or report.name
+                    detail = (result.get("message") or result.text or result.tag).strip()
+                    detail = re.sub(r"\s+", " ", detail)[:900]
+                    failures.append((test_name, detail))
+
     # Preserve order while avoiding duplicate annotations for repeated Gradle
-    # stack-trace lines. A bounded count prevents annotation spam on large logs.
+    # stack-trace lines. Report test assertions first because they are usually
+    # the root cause; cap output to avoid annotation spam on large test suites.
     seen: set[str] = set()
     emitted = 0
+    for test_name, detail in failures:
+        key = f"{test_name}: {detail}"
+        if key in seen:
+            continue
+        seen.add(key)
+        title = escape_property(f"Failed test [{task_label}]")
+        print(f"::error title={title}::{escape_message(key[:1200])}")
+        emitted += 1
+        if emitted >= 30:
+            break
+
     title = escape_property(f"Gradle failure [{task_label}]")
     for line in selected:
         line = line[:1200]
