@@ -63,7 +63,7 @@ public class MonthAgendaLayoutProtectionTest {
     @Test
     public void monthEventRowIsAFullColorRoundedCardWithEventDetails() throws Exception {
         Element root = parse(ITEM).getDocumentElement();
-        assertEquals("MaterialCardView", root.getTagName());
+        assertEquals("com.google.android.material.card.MaterialCardView", root.getTagName());
         assertEquals("@dimen/agenda_card_corner_radius",
                 root.getAttributeNS(APP_NS, "cardCornerRadius"));
         assertEquals("@+id/agenda_event_card", root.getAttributeNS(ANDROID_NS, "id"));
