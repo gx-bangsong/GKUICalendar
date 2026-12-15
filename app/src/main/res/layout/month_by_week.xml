@@ -5,17 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?attr/colorSurfaceContainer">
+    android:background="?attr/month_agenda_background_color">
     <TextView
         android:id="@+id/month_name"
+        style="?attr/textAppearanceTitleMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="10dp"
-        android:paddingBottom="4dp"
+        android:minHeight="40dp"
         android:gravity="center"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:background="?attr/colorSurfaceContainer" />
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp"
+        android:textColor="?attr/colorOnSurface"
+        android:background="?attr/month_agenda_background_color" />
     <include
         android:id="@+id/day_names"
         layout="@layout/mini_month_header"
@@ -29,10 +32,13 @@
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainer">
+        app:cardBackgroundColor="?attr/month_agenda_background_color">
         <com.android.calendar.month.MonthListView
             android:id="@android:id/list"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:background="?attr/month_agenda_background_color"
+            android:divider="@null"
+            android:dividerHeight="0dp" />
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

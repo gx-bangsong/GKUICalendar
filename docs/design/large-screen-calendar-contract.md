@@ -12,6 +12,7 @@
 - The current date range is the Toolbar title; visible previous/next-period and Today actions remain available. Existing drawer navigation continues to work and stays synchronized with the selected segment.
 - Week and Day use a time grid in the main pane. The selected event's details appear in a neighboring pane; an unobtrusive prompt is shown before an event is selected.
 - Standalone Agenda keeps its event-list and event-detail split behavior on wide windows.
+- The large-screen sidebar mini-month keeps its compact size and tap-to-navigate behavior, but follows the same month-grid visual language: themed surface, subdued weekday labels, a filled rounded selected-day marker, and an outlined today marker. Do not use the legacy selected-week band, weekend-specific red/blue text, or hard-coded light colors. Lunar rows and event dots remain exclusive to the main month grid where there is room.
 
 ## Month
 

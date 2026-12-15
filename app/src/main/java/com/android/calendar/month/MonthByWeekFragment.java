@@ -99,7 +99,6 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
         }
     };
     protected float mMinimumTwoMonthFlingVelocity;
-    protected boolean mIsMiniMonth;
     protected boolean mHideDeclined;
     protected int mFirstLoadedJulianDay;
     protected int mLastLoadedJulianDay;

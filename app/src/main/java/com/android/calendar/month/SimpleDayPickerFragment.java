@@ -81,6 +81,7 @@ public class SimpleDayPickerFragment extends ListFragment implements OnScrollLis
     // You can override these numbers to get a different appearance
     protected int mNumWeeks = 6;
     protected boolean mShowWeekNumber = false;
+    protected boolean mIsMiniMonth = false;
     protected int mDaysPerWeek = 7;
     // These affect the scroll speed and feel
     protected float mFriction = 1.0f;
@@ -324,7 +325,11 @@ public class SimpleDayPickerFragment extends ListFragment implements OnScrollLis
                 int position = (offset + i) % 7;
                 label.setText(mDayLabels[position]);
                 label.setVisibility(View.VISIBLE);
-                if (position == Time.SATURDAY) {
+                if (mIsMiniMonth) {
+                    label.setTextColor(MaterialColors.getColor(label,
+                            com.google.android.material.R.attr.colorOnSurfaceVariant,
+                            mDayNameColor));
+                } else if (position == Time.SATURDAY) {
                     label.setTextColor(mSaturdayColor);
                 } else if (position == Time.SUNDAY) {
                     label.setTextColor(mSundayColor);
