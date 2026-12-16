@@ -470,18 +470,25 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         val yearMarkers = MonthChipMath.yearMarkers(monthIndices).toMap()
         monthIndices.forEachIndexed { position, index ->
             yearMarkers[position]?.let { year ->
-                monthChipGroup.addView(TextView(requireContext()).apply {
+                val yearLabel = TextView(requireContext()).apply {
                     text = year.toString()
                     contentDescription = year.toString()
                     gravity = Gravity.CENTER
                     setPadding(dp(4), 0, dp(4), 0)
                     includeFontPadding = false
-                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelSmall)
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
                     setTextColor(MaterialColors.getColor(
-                        this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF666666.toInt()
+                        this, com.google.android.material.R.attr.colorOnSurface, 0xFF333333.toInt()
                     ))
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                })
+                }
+                val markerLayoutParams = ViewGroup.MarginLayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(MONTH_CHIP_HEIGHT_DP)
+                ).apply {
+                    marginStart = dp(2)
+                    marginEnd = dp(2)
+                }
+                monthChipGroup.addView(yearLabel, markerLayoutParams)
             }
 
             val (year, month) = MonthChipMath.yearMonth(index)

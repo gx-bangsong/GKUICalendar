@@ -68,14 +68,21 @@ class CalendarAgendaUiTest {
                 "month chips should not repeat a year",
                 visibleChips.all { chip -> visibleYears.none { chip.text.contains(it.toString()) } }
             )
-            val yearLabels = (0 until monthChips.childCount)
+            val yearLabelViews = (0 until monthChips.childCount)
                 .map { monthChips.getChildAt(it) }
                 .filter { it is android.widget.TextView && it !is com.google.android.material.chip.Chip }
-                .map { (it as android.widget.TextView).text.toString() }
+                .map { it as android.widget.TextView }
+            val yearLabels = yearLabelViews.map { it.text.toString() }
             val expectedYearLabels = com.android.calendar.monthagenda.MonthChipMath
                 .yearMarkers(visibleMonthIndices)
                 .map { it.second.toString() }
             assertEquals(expectedYearLabels, yearLabels)
+            yearLabelViews.firstOrNull()?.let { yearLabel ->
+                assertEquals("year separator should align to the month chips",
+                    visibleChips.first().height, yearLabel.height)
+                assertTrue("year separator text should be as legible as the month labels",
+                    yearLabel.textSize >= visibleChips.first().textSize)
+            }
         }
         captureScreenshot("month-agenda.png")
         activity.finish()
@@ -288,6 +295,9 @@ class CalendarAgendaUiTest {
         val date = holder.itemView.findViewById<android.widget.TextView>(R.id.agenda_card_date)
         assertEquals(View.VISIBLE, date.visibility)
         assertEquals(expectedDate, date.text.toString())
+        assertTrue("the two calendar dates should be separated onto separate lines",
+            date.text.contains("\n"))
+        assertEquals(2, date.maxLines)
         val card = holder.itemView as MaterialCardView
         val neutralSurface = MaterialColors.getColor(
             card, com.google.android.material.R.attr.colorSurfaceVariant, Color.MAGENTA
