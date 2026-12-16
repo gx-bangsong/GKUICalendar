@@ -31,7 +31,7 @@ data class AlmanacInfo(
     val weekday: String,
     /** Lunar date, e.g. "八月十二". */
     val lunarDate: String,
-    /** Full lunar year-month-day, e.g. "二零二六年八月十二". */
+    /** Full lunar year-month-day, e.g. "二〇二六年八月十二". */
     val fullLunarDate: String = lunarDate,
     /** Ganzhi line, e.g. "丙午年 丁酉月 戊辰日". */
     val ganZhi: String,

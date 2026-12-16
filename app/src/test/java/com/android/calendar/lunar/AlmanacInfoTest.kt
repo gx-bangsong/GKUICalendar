@@ -39,7 +39,7 @@ class AlmanacInfoTest {
         // 2026-02-17 is 正月初一 (春节).
         val info = AlmanacInfo.forJulianDay(jd(2026, 2, 17))
         assertEquals("正月初一", info.lunarDate)
-        assertEquals("二零二六年正月初一", info.fullLunarDate)
+        assertEquals("二〇二六年正月初一", info.fullLunarDate)
         assertNotNull(info.festival)
     }
 
