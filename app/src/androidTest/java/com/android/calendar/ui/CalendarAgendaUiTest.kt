@@ -159,15 +159,30 @@ class CalendarAgendaUiTest {
             .putBoolean(KEY_PURE_BLACK, false)
             .commit()
         instrumentation.runOnMainSync { activity.recreate() }
-        val updatedActivity = (
-            instrumentation.waitForMonitorWithTimeout(monitor, 20_000) as? AllInOneActivity
-        ) ?: error("calendar did not recreate after its theme changed")
+        val deadline = android.os.SystemClock.uptimeMillis() + 20_000
+        var updatedActivity: AllInOneActivity? = null
+        while (android.os.SystemClock.uptimeMillis() < deadline && updatedActivity == null) {
+            val candidate = monitor.lastActivity as? AllInOneActivity
+            if (candidate != null) {
+                var hasRenderedDarkAgenda = false
+                instrumentation.runOnMainSync {
+                    val root = candidate.findViewById<View>(R.id.agenda_root)
+                    val grid = candidate.findViewById<RecyclerView>(R.id.agenda_grid)
+                    val background = (root?.background as? ColorDrawable)?.color
+                    hasRenderedDarkAgenda = background != null &&
+                        ColorUtils.calculateLuminance(background) < 0.08 &&
+                        grid?.adapter != null && grid.childCount > 0
+                }
+                if (hasRenderedDarkAgenda) updatedActivity = candidate
+            }
+            if (updatedActivity == null) android.os.SystemClock.sleep(100)
+        }
         instrumentation.removeMonitor(monitor)
-        assertTrue("month grid disappeared after theme recreation", waitFor("agenda_grid"))
-        instrumentation.waitForIdleSync()
-        assertMonthAgendaTheme(updatedActivity, expectBlack = false)
+        val recreated = updatedActivity
+            ?: error("calendar did not recreate and render the dark theme after its preference changed")
+        assertMonthAgendaTheme(recreated, expectBlack = false)
         captureScreenshot("month-agenda-light-to-dark.png")
-        updatedActivity.finish()
+        recreated.finish()
     }
 
     @Test
