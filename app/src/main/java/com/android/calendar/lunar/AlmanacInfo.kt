@@ -31,6 +31,8 @@ data class AlmanacInfo(
     val weekday: String,
     /** Lunar date, e.g. "八月十二". */
     val lunarDate: String,
+    /** Full lunar year-month-day, e.g. "二零二六年八月十二". */
+    val fullLunarDate: String = lunarDate,
     /** Ganzhi line, e.g. "丙午年 丁酉月 戊辰日". */
     val ganZhi: String,
     /** Zodiac animal, e.g. "马". */
@@ -77,6 +79,7 @@ data class AlmanacInfo(
                 solarMonth = "${ymd[0]}年${ymd[1]}月",
                 weekday = WEEKDAYS[weekdayIndex],
                 lunarDate = LunarHelper.getLunarDayText(julianDay, fullLabel = true),
+                fullLunarDate = lunar.toString(),
                 ganZhi = "${lunar.yearInGanZhi}年 ${lunar.monthInGanZhi}月 " +
                     "${lunar.dayInGanZhi}日",
                 animal = lunar.animal,

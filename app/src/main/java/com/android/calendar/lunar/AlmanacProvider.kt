@@ -50,7 +50,12 @@ object AlmanacProvider : SubscriptionProvider {
                 info.jiText(ctx.getString(R.string.almanac_none))
             )
         )
-        return listOf(CellInfo(providerId = id, primaryText = text))
+        val solarDate = LunarHelper.julianDayToYmd(julianDay)
+        val dateLine = ctx.getString(
+            R.string.almanac_date_fmt,
+            solarDate[0], solarDate[1], solarDate[2], info.fullLunarDate
+        )
+        return listOf(CellInfo(providerId = id, primaryText = text, secondaryText = dateLine))
     }
 
     override fun getSettingsFragmentClass(): Class<out Fragment> =

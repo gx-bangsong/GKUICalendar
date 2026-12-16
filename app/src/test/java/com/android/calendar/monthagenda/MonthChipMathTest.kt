@@ -20,6 +20,13 @@ class MonthChipMathTest {
     }
 
     @Test
+    fun yearMarkersAppearBetweenDecemberAndJanuaryAsPlainYearLabels() {
+        val months = listOf(2025 * 12 + 10, 2025 * 12 + 11, 2026 * 12, 2026 * 12 + 1)
+        assertEquals(listOf(2 to 2026), MonthChipMath.yearMarkers(months))
+        assertEquals(emptyList<Pair<Int, Int>>(), MonthChipMath.yearMarkers(months.takeLast(2)))
+    }
+
+    @Test
     fun targetMonthKeepsDayOrClampsToItsLastDay() {
         assertEquals(28, MonthChipMath.retainedDayOfMonth(31, 2025, Calendar.FEBRUARY))
         assertEquals(29, MonthChipMath.retainedDayOfMonth(31, 2024, Calendar.FEBRUARY))

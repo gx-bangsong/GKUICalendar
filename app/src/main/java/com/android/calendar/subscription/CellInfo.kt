@@ -15,6 +15,7 @@ import androidx.annotation.ColorInt
 data class CellInfo(
     val providerId: String,
     val primaryText: String?,
+    /** Optional compact date or subtitle shown above the main subscription-card text. */
     val secondaryText: String? = null,
     @ColorInt val badgeColor: Int? = null,
     val backgroundStyle: BgStyle = BgStyle.NONE,

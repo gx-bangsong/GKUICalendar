@@ -90,7 +90,6 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
     private var lunarOn = false
     // Everything that changes the lunar text. When it changes, old labels are dropped at once.
     private var lunarKey = ""
-    private var dayTitleFormat: SimpleDateFormat? = null
     private var cellDateFormat: SimpleDateFormat? = null
 
     // Expand state. The user's choice and the window-size rule are kept apart: the
@@ -467,7 +466,24 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         if (!enabled) return
 
         val center = displayYear * 12 + displayMonth
-        MonthChipMath.visibleMonthIndices(center).forEach { index ->
+        val monthIndices = MonthChipMath.visibleMonthIndices(center)
+        val yearMarkers = MonthChipMath.yearMarkers(monthIndices).toMap()
+        monthIndices.forEachIndexed { position, index ->
+            yearMarkers[position]?.let { year ->
+                monthChipGroup.addView(TextView(requireContext()).apply {
+                    text = year.toString()
+                    contentDescription = year.toString()
+                    gravity = Gravity.CENTER
+                    setPadding(dp(4), 0, dp(4), 0)
+                    includeFontPadding = false
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelSmall)
+                    setTextColor(MaterialColors.getColor(
+                        this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF666666.toInt()
+                    ))
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                })
+            }
+
             val (year, month) = MonthChipMath.yearMonth(index)
             val date = GregorianCalendar(zone).apply { clear(); set(year, month, 1) }.time
             val label = DateUtils.formatDateRange(
@@ -476,10 +492,11 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
                 date.time,
                 date.time,
                 DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or
-                    DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
+                    DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
                 zone.id
             ).toString()
             val chip = Chip(requireContext()).apply {
+                tag = index
                 text = label
                 contentDescription = label
                 isCheckable = true
@@ -513,8 +530,12 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
             monthChipGroup.addView(chip)
         }
         monthChipScroll.post {
-            if (!isViewReady() || monthChipGroup.childCount < 4) return@post
-            val selected = monthChipGroup.getChildAt(MonthChipMath.MONTHS_EACH_SIDE)
+            if (!isViewReady()) return@post
+            val selected = (0 until monthChipGroup.childCount)
+                .asSequence()
+                .map { monthChipGroup.getChildAt(it) }
+                .filterIsInstance<Chip>()
+                .firstOrNull { it.tag == center } ?: return@post
             monthChipScroll.scrollTo(
                 maxOf(0, selected.left - (monthChipScroll.width - selected.width) / 2), 0
             )
@@ -569,7 +590,7 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         val ymd = MonthGridMath.ymd(julian)
         val locale = Locale.getDefault()
         dateNumber.text = java.text.NumberFormat.getIntegerInstance(locale).format(ymd[2])
-        dateNumber.contentDescription = dayTitleText(julian)
+        dateNumber.contentDescription = dateNumberDescription(julian)
         val weekday = GregorianCalendar(zone).apply {
             clear()
             set(ymd[0], ymd[1] - 1, ymd[2])
@@ -663,15 +684,17 @@ class MonthAgendaFragment : Fragment(), CalendarController.EventHandler {
         return format.format(GregorianCalendar(zone).apply { clear(); set(displayYear, displayMonth, 1) }.time)
     }
 
-    /** Title of the schedule area; states which day the list below belongs to. */
-    private fun dayTitleText(julian: Int): String {
-        val locale = Locale.getDefault()
-        val format = dayTitleFormat ?: SimpleDateFormat(
-            AndroidDateFormat.getBestDateTimePattern(locale, "yMMMMEEEEd"), locale
-        ).apply { timeZone = zone }.also { dayTitleFormat = it }
+    /** Full date for the number's accessibility label; the weekday is announced by dayTitle. */
+    private fun dateNumberDescription(julian: Int): String {
         val ymd = MonthGridMath.ymd(julian)
-        val date = GregorianCalendar(zone).apply { clear(); set(ymd[0], ymd[1] - 1, ymd[2]) }.time
-        return format.format(date)
+        val date = GregorianCalendar(zone).apply {
+            clear()
+            set(ymd[0], ymd[1] - 1, ymd[2])
+        }.timeInMillis
+        return DateUtils.formatDateRange(
+            requireContext(), java.util.Formatter(), date, date,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR, zone.id
+        ).toString()
     }
 
     private fun buildWeekdayHeader() {

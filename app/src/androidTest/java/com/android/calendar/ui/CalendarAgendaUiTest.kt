@@ -54,12 +54,47 @@ class CalendarAgendaUiTest {
             val monthChips = activity.findViewById<com.google.android.material.chip.ChipGroup>(
                 R.id.agenda_month_chip_group
             )
-            assertEquals(7, monthChips.childCount)
-            val selectedMonthChip = monthChips.getChildAt(3) as com.google.android.material.chip.Chip
-            assertTrue("month chip should identify its year",
-                selectedMonthChip.text.contains(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR).toString()))
+            val visibleChips = (0 until monthChips.childCount)
+                .mapNotNull { monthChips.getChildAt(it) as? com.google.android.material.chip.Chip }
+            assertEquals(7, visibleChips.size)
+            val center = java.util.Calendar.getInstance().let {
+                it.get(java.util.Calendar.YEAR) * 12 + it.get(java.util.Calendar.MONTH)
+            }
+            val visibleMonthIndices = com.android.calendar.monthagenda.MonthChipMath.visibleMonthIndices(center)
+            val visibleYears = visibleMonthIndices
+                .map { com.android.calendar.monthagenda.MonthChipMath.yearMonth(it).first }
+                .distinct()
+            assertTrue(
+                "month chips should not repeat a year",
+                visibleChips.all { chip -> visibleYears.none { chip.text.contains(it.toString()) } }
+            )
+            val yearLabels = (0 until monthChips.childCount)
+                .map { monthChips.getChildAt(it) }
+                .filter { it is android.widget.TextView && it !is com.google.android.material.chip.Chip }
+                .map { (it as android.widget.TextView).text.toString() }
+            val expectedYearLabels = com.android.calendar.monthagenda.MonthChipMath
+                .yearMarkers(visibleMonthIndices)
+                .map { it.second.toString() }
+            assertEquals(expectedYearLabels, yearLabels)
         }
         captureScreenshot("month-agenda.png")
+        activity.finish()
+    }
+
+    @Test
+    fun selectedDateColumnDoesNotAnnounceTheWeekdayTwice() {
+        val activity = launchMonthAgenda()
+        val selectedWeekday = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+        val expected = android.text.format.DateUtils.getDayOfWeekString(
+            selectedWeekday, android.text.format.DateUtils.LENGTH_SHORT
+        )
+        instrumentation.runOnMainSync {
+            val weekday = activity.findViewById<android.widget.TextView>(R.id.agenda_day_title)
+            val dateNumber = activity.findViewById<android.widget.TextView>(R.id.agenda_date_number)
+            assertEquals(expected, weekday.text.toString())
+            assertTrue("date accessibility label should not repeat the weekday",
+                !dateNumber.contentDescription.toString().contains(weekday.text))
+        }
         activity.finish()
     }
 
@@ -224,6 +259,49 @@ class CalendarAgendaUiTest {
         activity.finish()
     }
 
+    @Test
+    fun almanacSubscriptionCardShowsItsSolarAndFullLunarDate() {
+        val activity = launchMonthAgenda(theme = "dark")
+        val adapter = MonthAgendaAdapter(activity, "UTC") {}
+        val parent = RecyclerView(activity).apply {
+            layoutManager = LinearLayoutManager(activity)
+        }
+        val julianDay = com.android.calendar.lunar.LunarHelper.ymdToJulianDay(2026, 2, 17)
+        val almanacInfo = com.android.calendar.lunar.AlmanacInfo.forJulianDay(julianDay)
+        val cellInfo = com.android.calendar.lunar.AlmanacProvider.getDayItems(targetContext, julianDay).single()
+        val expectedDate = targetContext.getString(
+            R.string.almanac_date_fmt, 2026, 2, 17, almanacInfo.fullLunarDate
+        )
+        assertEquals(expectedDate, cellInfo.secondaryText)
+        lateinit var holder: RecyclerView.ViewHolder
+        instrumentation.runOnMainSync {
+            adapter.submit(listOf(AgendaItem.Card(
+                text = cellInfo.primaryText.orEmpty(),
+                source = targetContext.getString(com.android.calendar.lunar.AlmanacProvider.displayNameRes),
+                color = cellInfo.badgeColor,
+                iconRes = com.android.calendar.lunar.AlmanacProvider.iconRes,
+                subtitle = cellInfo.secondaryText
+            )))
+            holder = adapter.onCreateViewHolder(parent, adapter.getItemViewType(0))
+            adapter.onBindViewHolder(holder, 0)
+        }
+        val date = holder.itemView.findViewById<android.widget.TextView>(R.id.agenda_card_date)
+        assertEquals(View.VISIBLE, date.visibility)
+        assertEquals(expectedDate, date.text.toString())
+        val card = holder.itemView as MaterialCardView
+        val neutralSurface = MaterialColors.getColor(
+            card, com.google.android.material.R.attr.colorSurfaceVariant, Color.MAGENTA
+        )
+        assertEquals("subscription cards should use a neutral surface", neutralSurface,
+            card.cardBackgroundColor.defaultColor)
+        assertReadable(date, neutralSurface, "almanac date")
+        val icon = holder.itemView.findViewById<android.widget.ImageView>(R.id.agenda_card_icon)
+        val iconColor = icon.imageTintList!!.defaultColor
+        assertTrue("almanac icon should contrast with its neutral card",
+            ColorUtils.calculateContrast(iconColor, neutralSurface) >= 3.0)
+        activity.finish()
+    }
+
     private fun assertMonthAgendaTheme(activity: AllInOneActivity, expectBlack: Boolean) {
         val root = activity.findViewById<View>(R.id.agenda_root)
         val background = (root.background as ColorDrawable).color
@@ -285,9 +363,15 @@ class CalendarAgendaUiTest {
         val chips = activity.findViewById<com.google.android.material.chip.ChipGroup>(
             R.id.agenda_month_chip_group
         )
-        assertTrue("month navigation chips should be visible", chips.childCount > 0)
         for (index in 0 until chips.childCount) {
-            val chip = chips.getChildAt(index) as com.google.android.material.chip.Chip
+            val yearLabel = chips.getChildAt(index) as? android.widget.TextView ?: continue
+            if (yearLabel is com.google.android.material.chip.Chip) continue
+            assertReadable(yearLabel, background, "year separator ${yearLabel.text}")
+        }
+        val monthNavigationChips = (0 until chips.childCount)
+            .mapNotNull { chips.getChildAt(it) as? com.google.android.material.chip.Chip }
+        assertTrue("month navigation chips should be visible", monthNavigationChips.isNotEmpty())
+        for ((index, chip) in monthNavigationChips.withIndex()) {
             val chipColors = chip.chipBackgroundColor
             val chipBackground = chipColors?.getColorForState(chip.drawableState, chipColors.defaultColor)
                 ?: background

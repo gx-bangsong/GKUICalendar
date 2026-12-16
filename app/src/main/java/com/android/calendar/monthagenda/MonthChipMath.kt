@@ -17,6 +17,18 @@ object MonthChipMath {
     fun yearMonth(index: Int): Pair<Int, Int> =
         Math.floorDiv(index, 12) to Math.floorMod(index, 12)
 
+    /**
+     * Plain-text year labels inserted before the first visible month of each new year.
+     * Each pair is the month-list position and the year to label.
+     */
+    @JvmStatic
+    fun yearMarkers(monthIndices: List<Int>): List<Pair<Int, Int>> =
+        monthIndices.mapIndexedNotNull { position, monthIndex ->
+            if (position == 0) return@mapIndexedNotNull null
+            val year = yearMonth(monthIndex).first
+            if (yearMonth(monthIndices[position - 1]).first == year) null else position to year
+        }
+
     /** Keeps the selected day number when possible, otherwise clamps it to the target month end. */
     @JvmStatic
     fun retainedDayOfMonth(day: Int, year: Int, monthZeroBased: Int): Int =

@@ -18,7 +18,8 @@ sealed class AgendaItem {
         val text: String,
         val source: String,
         @ColorInt val color: Int?,
-        @DrawableRes val iconRes: Int
+        @DrawableRes val iconRes: Int,
+        val subtitle: String? = null
     ) : AgendaItem()
 
     class Entry(val event: Event) : AgendaItem()

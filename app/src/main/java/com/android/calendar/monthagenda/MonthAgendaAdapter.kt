@@ -47,6 +47,7 @@ class MonthAgendaAdapter(
 
     class CardHolder(view: View) : RecyclerView.ViewHolder(view) {
         val icon: ImageView = view.findViewById(R.id.agenda_card_icon)
+        val subtitle: TextView = view.findViewById(R.id.agenda_card_date)
         val text: TextView = view.findViewById(R.id.agenda_card_text)
         val source: TextView = view.findViewById(R.id.agenda_card_source)
     }
@@ -83,13 +84,20 @@ class MonthAgendaAdapter(
     }
 
     private fun bindCard(holder: CardHolder, card: AgendaItem.Card) {
+        holder.subtitle.text = card.subtitle.orEmpty()
+        holder.subtitle.visibility = if (card.subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
         holder.text.text = card.text
         holder.source.text = card.source
         holder.icon.setImageResource(card.iconRes)
-        // A subscription with its own color keeps it on the icon; the rest use the theme color.
-        val tint = card.color ?: MaterialColors.getColor(
-            holder.icon, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF808080.toInt()
+        val surface = MaterialColors.getColor(
+            holder.icon, com.google.android.material.R.attr.colorSurfaceVariant, 0xFFFFFFFF.toInt()
         )
+        val onSurface = MaterialColors.getColor(
+            holder.icon, com.google.android.material.R.attr.colorOnSurface, 0xFF333333.toInt()
+        )
+        // Keep category colors when they remain legible on the now-neutral card surface.
+        val tint = card.color?.takeIf { ColorUtils.calculateContrast(it, surface) >= 3.0 }
+            ?: onSurface
         holder.icon.imageTintList = ColorStateList.valueOf(tint)
     }
 
