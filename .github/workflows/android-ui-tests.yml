@@ -118,11 +118,13 @@ jobs:
           if [ "$test_status" -ne 0 ]; then
             adb -s emulator-5554 logcat -d -v time \
               > "artifacts/test-logs/$DISTRIBUTION/logcat.log" || true
-            grep -E 'FATAL EXCEPTION|Process: |Caused by:|Fatal signal|ANR in ' \
-              "artifacts/test-logs/$DISTRIBUTION/logcat.log" | tail -n 30 | while IFS= read -r line; do
-                diagnostic=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
-                echo "::error title=Android runtime diagnostic::$diagnostic"
-              done
+            grep -E 'FATAL EXCEPTION|E/AndroidRuntime|ANR in ' \
+              "artifacts/test-logs/$DISTRIBUTION/logcat.log" | tail -n 5 \
+              > "artifacts/test-logs/$DISTRIBUTION/runtime-errors.log" || true
+            while IFS= read -r line; do
+              diagnostic=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+              echo "::error title=Android runtime diagnostic::$diagnostic"
+            done < "artifacts/test-logs/$DISTRIBUTION/runtime-errors.log"
             python3 .github/scripts/annotate-gradle-failure.py "$gradle_log" connectedDebugAndroidTest
             exit "$test_status"
           fi
