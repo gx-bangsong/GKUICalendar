@@ -169,6 +169,7 @@ class CalendarAgendaUiTest {
         assertTrue("dark month grid did not render", waitFor("agenda_grid"))
         instrumentation.waitForIdleSync()
         assertMonthAgendaTheme(activity, expectBlack = false)
+        assertEventInfoPaneSurfaceReadable(activity)
         captureScreenshot("month-agenda-dark.png")
         activity.finish()
     }
@@ -179,6 +180,7 @@ class CalendarAgendaUiTest {
         assertTrue("AMOLED month grid did not render", waitFor("agenda_grid"))
         instrumentation.waitForIdleSync()
         assertMonthAgendaTheme(activity, expectBlack = true)
+        assertEventInfoPaneSurfaceReadable(activity)
         captureScreenshot("month-agenda-amoled.png")
         activity.finish()
     }
@@ -312,6 +314,13 @@ class CalendarAgendaUiTest {
         activity.finish()
     }
 
+    private fun assertEventInfoPaneSurfaceReadable(activity: AllInOneActivity) {
+        val pane = activity.layoutInflater.inflate(R.layout.event_info_dialog, null, false)
+        val surface = (pane.background as ColorDrawable).color
+        val bodyText = pane.findViewById<android.widget.TextView>(R.id.when_datetime)
+        assertReadable(bodyText, surface, "event detail pane body")
+    }
+
     private fun assertMonthAgendaTheme(activity: AllInOneActivity, expectBlack: Boolean) {
         val root = activity.findViewById<View>(R.id.agenda_root)
         val background = (root.background as ColorDrawable).color
@@ -334,6 +343,8 @@ class CalendarAgendaUiTest {
             toolbar, com.google.android.material.R.attr.colorSurfaceContainer, Color.MAGENTA
         )
         assertEquals("toolbar must use the dark surface container", themedToolbarBackground, toolbarBackground)
+        assertEquals("month calendar surface should continue the toolbar color",
+            toolbarBackground, background)
         val toolbarTitle = (0 until toolbar.childCount)
             .map { toolbar.getChildAt(it) }
             .filterIsInstance<android.widget.TextView>()

@@ -8,7 +8,7 @@
         <item name="android:windowBackground">@color/bg_dark</item>
         <item name="colorSurface">@color/bg_dark</item>
         <item name="colorSurfaceContainer">#FF3A3A3A</item>
-        <item name="month_agenda_background_color">#FF202521</item>
+        <item name="month_agenda_background_color">#FF3A3A3A</item>
         <item name="month_agenda_chip_background_color">#FF2E3531</item>
         <item name="month_agenda_selection_color">#FF385346</item>
         <item name="month_agenda_selection_text_color">#FFE7F0DE</item>

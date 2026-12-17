@@ -7,9 +7,12 @@
 # and GH_TOKEN for the previous-release check. Nothing is committed or written to tracked files.
 #
 # Output in dist/:
-#   GKUICalendar-<versionName>.apk
+#   GKUICalendar-<versionName>.apk (legacy / LineageOS application ID)
 #   GKUICalendar-<versionName>.apk.sha256
-#   build-info.json   (read by GKUI-Pack apps.yaml; keep the field names stable)
+#   GKUICalendar-standalone-<versionName>.apk (separate installable application ID)
+#   GKUICalendar-standalone-<versionName>.apk.sha256
+#   build-info.json (legacy; read by GKUI-Pack apps.yaml; keep the field names stable)
+#   build-info-standalone.json
 # and, outside dist/, build/release-notes.md for the release body: the top section of
 # CHANGELOG.md (Chinese and English), the install notes and the build information.
 # The tag v<versionName> is written to GITHUB_OUTPUT as "tag".
@@ -19,6 +22,7 @@ set -euo pipefail
 readonly APP_NAME="GKUICalendar"
 # The release applicationId. Must match app/build.gradle.kts and the LineageOS built-in package.
 readonly EXPECTED_APPLICATION_ID="org.lineageos.etar"
+readonly EXPECTED_STANDALONE_APPLICATION_ID="io.github.gxbangsong.gkuicalendar"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly REPO_ROOT
@@ -196,9 +200,11 @@ main() {
     decode_keystore
     check_keystore
 
-    log "building release APK"
+    log "building legacy and standalone release APKs"
     cd "${REPO_ROOT}"
-    ./gradlew --no-daemon assembleRelease
+    # Pin one version name for both application IDs, even if the build crosses midnight.
+    export VERSION_NAME="${VERSION_NAME:-$(date +%Y%m%d).$(git rev-list --count HEAD)}"
+    ./gradlew --no-daemon -Pdistribution=legacy assembleRelease
 
     # The build must not have changed any tracked file. Build output is git-ignored.
     if [[ -n "$(git status --porcelain)" ]]; then
@@ -303,6 +309,65 @@ main() {
         die "release ${tag} already exists"
     fi
 
+    # Keep the legacy APK before Gradle overwrites its normal output path with standalone.
+    local staging_dir standalone_badging standalone_app_id
+    local standalone_version_code standalone_version_name standalone_manifest standalone_signer_out
+    local standalone_signer_count standalone_fingerprint standalone_apk_sha standalone_base
+    local -a standalone_fingerprints=()
+    staging_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/release-apks.XXXXXX")"
+    cp "${APK_IN}" "${staging_dir}/legacy.apk"
+
+    log "building standalone release APK (${EXPECTED_STANDALONE_APPLICATION_ID})"
+    ./gradlew --no-daemon -Pdistribution=standalone assembleRelease
+    if [[ -n "$(git status --porcelain)" ]]; then
+        git status --short
+        die "the standalone build changed tracked files; release refused"
+    fi
+    if [[ ! -f "${APK_IN}" ]]; then
+        die "standalone release APK not found at ${APK_IN}"
+    fi
+
+    standalone_badging="$("${aapt2}" dump badging "${APK_IN}")"
+    standalone_app_id="$(badging_field "${standalone_badging}" "s/^package: name='\([^']*\)'.*/\1/p")"
+    standalone_version_code="$(badging_field "${standalone_badging}" "s/^package: .* versionCode='\([^']*\)'.*/\1/p")"
+    standalone_version_name="$(badging_field "${standalone_badging}" "s/^package: .* versionName='\([^']*\)'.*/\1/p")"
+    if [[ "${standalone_app_id}" != "${EXPECTED_STANDALONE_APPLICATION_ID}" ]]; then
+        die "standalone applicationId is ${standalone_app_id}, expected ${EXPECTED_STANDALONE_APPLICATION_ID}"
+    fi
+    if [[ "${standalone_app_id}" =~ \.(dev|debug)$ ]]; then
+        die "standalone applicationId ${standalone_app_id} carries a dev/debug suffix"
+    fi
+    if [[ "${standalone_version_code}" != "${version_code}" || "${standalone_version_name}" != "${version_name}" ]]; then
+        die "legacy and standalone APK versions differ: ${version_name}/${version_code} vs ${standalone_version_name}/${standalone_version_code}"
+    fi
+    standalone_manifest="$("${aapt2}" dump xmltree --file AndroidManifest.xml "${APK_IN}")"
+    if grep -Eq 'android:debuggable\(0x[0-9a-f]+\)=\(type 0x[0-9a-f]+\)0xffffffff' <<<"${standalone_manifest}"; then
+        die "standalone release APK is debuggable"
+    fi
+    if ! standalone_signer_out="$("${apksigner}" verify --verbose --print-certs "${APK_IN}" 2>&1)"; then
+        printf '%s\n' "${standalone_signer_out}" >&2
+        die "apksigner verify failed for the standalone APK"
+    fi
+    printf '%s\n' "${standalone_signer_out}" >&2
+    mapfile -t standalone_fingerprints < <(
+        grep -i 'certificate SHA-256 digest:' <<<"${standalone_signer_out}" \
+            | grep -i 'signer' \
+            | grep -vi 'stamp' \
+            | sed -n 's/.*certificate SHA-256 digest: *\([0-9a-fA-F]*\).*/\1/p' \
+            | tr 'A-F' 'a-f' \
+            | grep -E '^[0-9a-f]{64}$' \
+            | sort -u
+    )
+    standalone_signer_count="${#standalone_fingerprints[@]}"
+    if [[ "${standalone_signer_count}" != "1" ]]; then
+        die "expected exactly one standalone signer, found ${standalone_signer_count} distinct signing certificates"
+    fi
+    standalone_fingerprint="${standalone_fingerprints[0]}"
+    if [[ "${standalone_fingerprint}" != "${fingerprint}" ]]; then
+        die "standalone signer ${standalone_fingerprint} differs from legacy signer ${fingerprint}"
+    fi
+    log "standalone applicationId=${standalone_app_id} uses the verified release signer"
+
     # --- Outputs ---------------------------------------------------------------------------
     local base="${APP_NAME}-${version_name}"
     local commit="${GITHUB_SHA:-$(git rev-parse HEAD)}"
@@ -311,10 +376,15 @@ main() {
 
     rm -rf "${DIST_DIR}"
     mkdir -p "${DIST_DIR}"
-    cp "${APK_IN}" "${DIST_DIR}/${base}.apk"
+    standalone_base="${APP_NAME}-standalone-${version_name}"
+    cp "${staging_dir}/legacy.apk" "${DIST_DIR}/${base}.apk"
+    cp "${APK_IN}" "${DIST_DIR}/${standalone_base}.apk"
+    rm -rf "${staging_dir}"
     (cd "${DIST_DIR}" && sha256sum "${base}.apk" > "${base}.apk.sha256")
+    (cd "${DIST_DIR}" && sha256sum "${standalone_base}.apk" > "${standalone_base}.apk.sha256")
     local apk_sha
     apk_sha="$(cut -d' ' -f1 "${DIST_DIR}/${base}.apk.sha256")"
+    standalone_apk_sha="$(cut -d' ' -f1 "${DIST_DIR}/${standalone_base}.apk.sha256")"
 
     jq -n \
         --arg applicationId "${app_id}" \
@@ -330,6 +400,20 @@ main() {
           commit: $commit, source_url: $source_url}' \
         > "${DIST_DIR}/build-info.json"
 
+    jq -n \
+        --arg applicationId "${standalone_app_id}" \
+        --argjson versionCode "${standalone_version_code}" \
+        --arg versionName "${standalone_version_name}" \
+        --arg signer_sha256 "${standalone_fingerprint}" \
+        --arg apk_sha256 "${standalone_apk_sha}" \
+        --arg apk "${standalone_base}.apk" \
+        --arg commit "${commit}" \
+        --arg source_url "${source_url}" \
+        '{applicationId: $applicationId, versionCode: $versionCode, versionName: $versionName,
+          signer_sha256: $signer_sha256, apk_sha256: $apk_sha256, apk: $apk,
+          commit: $commit, source_url: $source_url}' \
+        > "${DIST_DIR}/build-info-standalone.json"
+
     local changelog
     changelog="$(changelog_body)"
     mkdir -p "$(dirname "${NOTES_FILE}")"
@@ -342,15 +426,15 @@ ${changelog}
 
 ## 安装说明
 
-- 本安装包使用**正式发布密钥**签名。
-- 它与 debug 包（\`${app_id}.debug\`）的签名不同，**无法覆盖安装**。请先卸载 debug 包，再安装本包。
-- 卸载会清除应用数据，请先导出需要保留的事件。
+- 发布包使用**正式发布密钥**签名；两个包名不同，可以与 LineageOS 内置日历并存，也可以同时安装。
+- 系统版 APK：\`${base}.apk\`，包名 \`${app_id}\`。独立版 APK：\`${standalone_base}.apk\`，包名 \`${standalone_app_id}\`。
+- 发布包与对应的 debug 包（\`${app_id}.debug\`、\`${standalone_app_id}.debug\`）签名不同，不能直接覆盖安装。卸载会清除该应用的数据，请先导出需要保留的事件。
 
 ## Install notes
 
-- This package is signed with the **release key**.
-- Its signature differs from the debug builds (\`${app_id}.debug\`), so it **cannot update them in place**. Uninstall the debug build first, then install this one.
-- Uninstalling removes the app's data. Export anything you want to keep beforehand.
+- Both APKs use the **release key**. Their different application IDs allow the standalone build to coexist with the built-in LineageOS calendar, and allow both packages to be installed together.
+- System/LineageOS APK: \`${base}.apk\` (`${app_id}`). Standalone APK: \`${standalone_base}.apk\` (`${standalone_app_id}`).
+- Release signatures differ from their matching debug packages (\`${app_id}.debug\` and \`${standalone_app_id}.debug\`), so they cannot update those builds in place. Uninstalling removes that app's data; export anything you want to keep first.
 
 ---
 
@@ -359,11 +443,15 @@ ${changelog}
 
 | 项目 / Field | 值 / Value |
 |---|---|
-| applicationId | \`${app_id}\` |
+| Legacy applicationId | \`${app_id}\` |
+| Legacy APK | \`${base}.apk\` |
+| Legacy APK SHA-256 | \`${apk_sha}\` |
+| Standalone applicationId | \`${standalone_app_id}\` |
+| Standalone APK | \`${standalone_base}.apk\` |
+| Standalone APK SHA-256 | \`${standalone_apk_sha}\` |
 | versionCode | ${version_code} |
 | versionName | ${version_name} |
 | 签名证书 / Signer SHA-256 | \`${fingerprint}\` |
-| APK SHA-256 | \`${apk_sha}\` |
 | 源码 / Source code | ${source_url} |
 
 本版本的完整源代码见上方链接（GPL）。
@@ -375,7 +463,7 @@ NOTES
     if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
         printf 'tag=%s\n' "${tag}" >> "${GITHUB_OUTPUT}"
     fi
-    log "wrote ${DIST_DIR}/${base}.apk, tag ${tag}"
+    log "wrote ${DIST_DIR}/${base}.apk and ${DIST_DIR}/${standalone_base}.apk, tag ${tag}"
 }
 
 main "$@"

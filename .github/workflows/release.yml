@@ -70,10 +70,9 @@ jobs:
           chmod +x gradlew scripts/ci-build.sh
           scripts/ci-build.sh
 
-      # Creates the tag at the built commit and uploads dist/: the APK, its .sha256 and
-      # build-info.json (GKUI-Pack reads the fields from build-info.json). The body comes from
-      # build/release-notes.md, which carries the package name, versionCode, signer fingerprint,
-      # the source link (GPL), and the note that this key differs from the debug builds.
+      # Creates the tag at the built commit and uploads both signed APKs, their checksums, and
+      # per-package build info. GKUI-Pack continues reading the legacy build-info.json. The body
+      # comes from build/release-notes.md and documents both application IDs and install options.
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
