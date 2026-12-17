@@ -20,7 +20,7 @@ The source namespace stays `ws.xsoh.etar`; Java/Kotlin package names and generat
 
 The `distribution` property accepts only `legacy` or `standalone`; an unknown value fails Gradle configuration. The standalone APK is written to the normal Gradle APK output path, so copy it before building another distribution if both artifacts need to be retained. GitHub Actions preserves them as separately named artifacts.
 
-`app:generateBp` is for the legacy identity only. Do not pass `-Pdistribution=standalone` when generating Soong files. The standalone target is Gradle-only and does not alter `app/Android.bp` or the LineageOS package.
+`app:generateBp` is for the legacy identity only. Do not pass `-Pdistribution=standalone` when generating Soong files. The standalone target is Gradle-only and does not alter `app/Android.bp` or the LineageOS package. The release workflow publishes both signed APKs under distinct filenames and includes a separate `build-info-standalone.json`; `build-info.json` remains the legacy metadata file used by GKUI-Pack.
 
 ## Runtime behavior
 
