@@ -8,6 +8,7 @@
         <item name="colorSurface">@color/bg_black</item>
         <item name="colorSurfaceContainer">@color/bg_black</item>
         <item name="month_agenda_background_color">@color/bg_black</item>
+        <item name="month_agenda_schedule_background_color">@color/bg_black</item>
         <item name="month_agenda_chip_background_color">#FF151515</item>
         <item name="month_agenda_selection_color">#FF385346</item>
         <item name="month_agenda_selection_text_color">#FFE7F0DE</item>

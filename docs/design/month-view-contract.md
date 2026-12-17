@@ -105,7 +105,7 @@ This is a project decision made in this round. It has not been checked on device
 - Pure-black themes set `colorSurfaceContainer` to the background. Cards therefore use `colorSurfaceVariant` so they keep a visible level above the background.
 - The black background (`colorBackgroundBlack`) applies to the Black theme, to Dark with pure black on, and to System with a dark system and pure black on. It also sets the window background. The rule is in `ThemeRules`.
 - Theme changes apply on return. The month screen keeps the effective theme key from its creation. When the key differs in `onResume` (for example the pure black switch changed in settings), the screen is recreated once. The month state (browse month, selection, expand state, list position) is kept.
-- The background stays consistent across the grid, the schedule area, and the list.
+- In 月历＋日程, the Toolbar's `colorSurfaceContainer` continues across the weekday row, month grid, and month-chip strip. The selected-day schedule/list keeps its separate `month_agenda_schedule_background_color`; do not paint it with the Toolbar surface. Pure-black AMOLED mode keeps both surfaces black.
 
 ## 12. Round scope limits (not permanent)
 
