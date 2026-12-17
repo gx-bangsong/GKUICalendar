@@ -4,6 +4,7 @@
 package com.android.calendar.subscription
 
 import android.content.Context
+import com.android.calendar.lunar.AlmanacProvider
 import com.android.calendar.lunar.LunarProvider
 import com.android.calendar.subscription.birthday.BirthdayProvider
 import com.android.calendar.subscription.period.PeriodProvider
@@ -13,7 +14,9 @@ import com.android.calendar.subscription.traffic.TrafficProvider
 object SubscriptionRegistry {
 
     @JvmStatic
-    fun getAll(): List<SubscriptionProvider> = listOf(LunarProvider, ShiftProvider, TrafficProvider, PeriodProvider, BirthdayProvider)
+    fun getAll(): List<SubscriptionProvider> = listOf(
+        LunarProvider, AlmanacProvider, ShiftProvider, TrafficProvider, PeriodProvider, BirthdayProvider
+    )
 
     /**
      * Day-list items of every enabled provider, in provider order. A provider that fails

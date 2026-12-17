@@ -84,12 +84,6 @@
             android:layout_width="0dip" />
     </LinearLayout>
 
-    <View
-        android:layout_toEndOf="@id/date_group"
-        android:background="@color/calendar_grid_line_inner_vertical_color"
-        android:layout_height="match_parent"
-        android:layout_width="1px" />
-
     <FrameLayout
         android:id="@+id/mini_month"
         android:layout_alignParentTop="true"

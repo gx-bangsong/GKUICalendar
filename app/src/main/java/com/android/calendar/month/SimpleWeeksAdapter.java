@@ -72,6 +72,8 @@ public class SimpleWeeksAdapter extends BaseAdapter implements OnTouchListener {
      * How many days of the week to display [1-7].
      */
     public static final String WEEK_PARAMS_DAYS_PER_WEEK = "days_per_week";
+    /** Whether rows should use the compact MD3 mini-month day treatment. */
+    public static final String WEEK_PARAMS_IS_MINI_MONTH = "mini_month";
 
     protected static final int WEEK_COUNT = CalendarController.MAX_CALENDAR_WEEK
             - CalendarController.MIN_CALENDAR_WEEK;
@@ -90,6 +92,7 @@ public class SimpleWeeksAdapter extends BaseAdapter implements OnTouchListener {
     // When the week starts; numbered like Time.<WEEKDAY> (e.g. SUNDAY=0).
     protected int mFirstDayOfWeek;
     protected boolean mShowWeekNumber = false;
+    protected boolean mIsMiniMonth = false;
     protected GestureDetector mGestureDetector;
     protected int mNumWeeks = DEFAULT_NUM_WEEKS;
     protected int mDaysPerWeek = DEFAULT_DAYS_PER_WEEK;
@@ -149,6 +152,9 @@ public class SimpleWeeksAdapter extends BaseAdapter implements OnTouchListener {
         }
         if (params.containsKey(WEEK_PARAMS_DAYS_PER_WEEK)) {
             mDaysPerWeek = params.get(WEEK_PARAMS_DAYS_PER_WEEK);
+        }
+        if (params.containsKey(WEEK_PARAMS_IS_MINI_MONTH)) {
+            mIsMiniMonth = params.get(WEEK_PARAMS_IS_MINI_MONTH) != 0;
         }
         refresh();
     }
@@ -234,6 +240,7 @@ public class SimpleWeeksAdapter extends BaseAdapter implements OnTouchListener {
         drawingParams.put(SimpleWeekView.VIEW_PARAMS_NUM_DAYS, mDaysPerWeek);
         drawingParams.put(SimpleWeekView.VIEW_PARAMS_WEEK, position);
         drawingParams.put(SimpleWeekView.VIEW_PARAMS_FOCUS_MONTH, mFocusMonth);
+        drawingParams.put(SimpleWeekView.VIEW_PARAMS_IS_MINI_MONTH, mIsMiniMonth ? 1 : 0);
         v.setWeekParams(drawingParams, mSelectedDay.getTimezone());
         v.invalidate();
 

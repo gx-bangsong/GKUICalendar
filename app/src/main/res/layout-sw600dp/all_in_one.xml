@@ -74,11 +74,6 @@
             android:layout_width="match_parent" />
     </LinearLayout>
 
-    <View
-        android:background="@color/calendar_grid_line_inner_vertical_color"
-        android:layout_height="1px"
-        android:layout_width="match_parent" />
-
     <RelativeLayout
         android:id="@+id/mini_month_container"
         android:visibility="gone"

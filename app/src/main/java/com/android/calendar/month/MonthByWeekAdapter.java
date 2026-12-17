@@ -42,7 +42,7 @@ import java.util.HashMap;
 import ws.xsoh.etar.R;
 
 public class MonthByWeekAdapter extends SimpleWeeksAdapter {
-    public static final String WEEK_PARAMS_IS_MINI = "mini_month";
+    public static final String WEEK_PARAMS_IS_MINI = SimpleWeeksAdapter.WEEK_PARAMS_IS_MINI_MONTH;
     private static final String TAG = "MonthByWeekAdapter";
     private static final long ANIMATE_TODAY_TIMEOUT = 1000;
     // Used to insure minimal time for seeing the click animation before switching views
@@ -61,7 +61,6 @@ public class MonthByWeekAdapter extends SimpleWeeksAdapter {
     protected Time mToday;
     protected int mFirstJulianDay;
     protected int mQueryDays;
-    protected boolean mIsMiniMonth = true;
     protected int mOrientation = Configuration.ORIENTATION_LANDSCAPE;
     protected ArrayList<ArrayList<Event>> mEventDayList = new ArrayList<ArrayList<Event>>();
     protected ArrayList<Event> mEvents = null;
@@ -112,9 +111,8 @@ public class MonthByWeekAdapter extends SimpleWeeksAdapter {
     public MonthByWeekAdapter(Context context, HashMap<String, Integer> params, Handler handler) {
         super(context, params);
         mEventDialogHandler = handler;
-        if (params.containsKey(WEEK_PARAMS_IS_MINI)) {
-            mIsMiniMonth = params.get(WEEK_PARAMS_IS_MINI) != 0;
-        }
+        mIsMiniMonth = !params.containsKey(WEEK_PARAMS_IS_MINI)
+                || params.get(WEEK_PARAMS_IS_MINI) != 0;
         mShowAgendaWithMonth = Utils.getConfigBool(context, R.bool.show_agenda_with_month);
         ViewConfiguration vc = ViewConfiguration.get(context);
         mOnDownDelay = ViewConfiguration.getTapTimeout();

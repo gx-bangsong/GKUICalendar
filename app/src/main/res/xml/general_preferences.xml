@@ -55,8 +55,23 @@
             app:key="preferences_month_layout"
             app:defaultValue="classic"
             app:title="@string/month_layout_title"
+            app:summary="@string/month_layout_summary"
             app:entries="@array/month_layout_entries"
             app:entryValues="@array/month_layout_values" />
+        <SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
+            app:layout="@layout/preference_md3"
+            app:widgetLayout="@layout/preference_md3_switch"
+            app:key="month_agenda_show_month_chips"
+            app:defaultValue="true"
+            app:title="@string/preferences_month_agenda_month_chips" />
+        <SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
+            app:layout="@layout/preference_md3"
+            app:widgetLayout="@layout/preference_md3_switch"
+            app:key="month_agenda_show_relative_date"
+            app:defaultValue="true"
+            app:title="@string/preferences_month_agenda_relative_date" />
         <Preference
             app:iconSpaceReserved="false"
             app:layout="@layout/preference_md3"

@@ -44,5 +44,5 @@
     <dimen name="agenda_card_padding_all_day">10dp</dimen>
     <dimen name="agenda_card_min_height">72dp</dimen>
     <dimen name="agenda_card_min_height_all_day">48dp</dimen>
-    <dimen name="agenda_card_corner_radius">16dp</dimen>
+    <dimen name="agenda_card_corner_radius">18dp</dimen>
 </resources>

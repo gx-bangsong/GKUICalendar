@@ -86,7 +86,7 @@ class MonthAgendaLoader(context: Context) {
         for ((provider, info) in SubscriptionRegistry.getEnabledDayItems(appContext, julianDay)) {
             val text = info.primaryText ?: continue
             val source = appContext.getString(provider.displayNameRes)
-            cards.add(AgendaItem.Card(text, source, info.badgeColor, provider.iconRes))
+            cards.add(AgendaItem.Card(text, source, info.badgeColor, provider.iconRes, info.secondaryText))
         }
         return cards
     }

@@ -69,8 +69,9 @@
 
     <style name="TextAppearance.MonthView_MiniDayLabel">
         <item name="android:textSize">12sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/month_other_month_day_number</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextAppearance.MonthView_DayLabel">

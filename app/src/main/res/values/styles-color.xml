@@ -7,6 +7,10 @@
         <item name="android:colorBackground">@color/bg_black</item>
         <item name="colorSurface">@color/bg_black</item>
         <item name="colorSurfaceContainer">@color/bg_black</item>
+        <item name="month_agenda_background_color">@color/bg_black</item>
+        <item name="month_agenda_chip_background_color">#FF151515</item>
+        <item name="month_agenda_selection_color">#FF385346</item>
+        <item name="month_agenda_selection_text_color">#FFE7F0DE</item>
         <item name="colorOnSurface">#FFF1F1F1</item>
         <item name="colorOnSurfaceVariant">#FFC5C6C8</item>
         <item name="colorOnPrimary">#FF003731</item>

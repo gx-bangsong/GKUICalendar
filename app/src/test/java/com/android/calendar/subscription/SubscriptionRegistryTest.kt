@@ -16,7 +16,7 @@ class SubscriptionRegistryTest {
         val ids = HashSet<String>()
         for (p in SubscriptionRegistry.getAll()) ids.add(p.id)
         assertEquals(
-            setOf("lunar", "shift", "traffic", "period", "lunar_birthday"), ids)
+            setOf("lunar", "almanac", "shift", "traffic", "period", "lunar_birthday"), ids)
     }
 
     @Test fun providerPrioritiesAreUnique() {

@@ -20,12 +20,18 @@ languages in sync; an empty section fails the release build before Gradle starts
 
 ### 本次更新
 
-- **更稳定**：修复了平板日程卡片在部分屏幕配置下取不到文字宽度资源的问题，避免由此引发的显示异常。
-- **更干净**：清理了已下线的"导出到 SD 卡"遗留文案。导出事件现在统一使用系统文件选择器，可保存到任意位置。
-- **更可靠的安装包**：正式包在构建前就会校验签名配置，并在打包后核对签名证书指纹，确保你下载到的安装包来自同一把发布密钥。
+- **更顺手的月历＋日程**：在月历下方查看所选日期的日程，并快速切换月份；也可以在经典月历与月历＋日程布局间选择。
+- **农历与黄历信息**：日程中可查看订阅提供的农历、节气、节日和每日黄历内容，并可在设置中管理相关显示。
+- **适配大屏**：平板和横向宽屏可使用分栏日历布局，在浏览日历时同时查看日程或周视图详情。
+- **夜间显示更清晰**：改进深色与纯黑主题下的日历表面、日期、月份导航和事件卡片对比度。
+- **更可靠的安装包**：提供可与系统版本并存的独立安装包；正式包在构建前校验签名配置，并在打包后核对证书指纹。
+- **更稳定、更干净**：修复平板日程卡片在部分屏幕配置下的显示异常，并清理已下线的“导出到 SD 卡”文案。导出事件统一使用系统文件选择器。
 
 ### What's new
 
-- **More stable**: fixed the tablet agenda card failing to resolve its text-width resource in some screen configurations, which could lead to display glitches.
-- **Cleaner**: removed the leftover "Export to SD card" strings. Exporting an event now always uses the system file picker, so you can save anywhere.
-- **A more trustworthy package**: release builds now verify the signing setup before building and check the signing certificate afterwards, so every download comes from the same release key.
+- **A more useful month-and-agenda view**: see the selected day's agenda below the month grid, jump between months, and choose between the classic calendar and month-plus-agenda layouts.
+- **Lunar calendar and almanac details**: see subscribed lunar dates, solar terms, holidays and daily almanac information in the agenda, with display controls in Settings.
+- **Better large-screen layouts**: tablets and wide landscape windows can use a two-pane calendar layout to view the agenda or week details alongside the calendar.
+- **Clearer night display**: improved surface, date, month-navigation and event-card contrast in dark and pure-black themes.
+- **More flexible installs**: a standalone app package can coexist with the system version; release builds verify signing configuration and certificate fingerprint.
+- **More stable and cleaner**: fixed a tablet agenda-card display issue and removed the obsolete “Export to SD card” wording. Event export consistently uses the system file picker.

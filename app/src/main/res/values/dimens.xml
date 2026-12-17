@@ -123,7 +123,7 @@
     <dimen name="hour_block_corner_radius">8dp</dimen>
     <dimen name="hour_block_inset">1.5dp</dimen>
     <dimen name="hour_block_column_inset">2dp</dimen>
-    <dimen name="agenda_card_corner_radius">12dp</dimen>
+    <dimen name="agenda_card_corner_radius">18dp</dimen>
     <!-- Standalone agenda: card padding, minimum height and the invited outline. -->
     <dimen name="agenda_card_padding">12dp</dimen>
     <dimen name="agenda_card_padding_all_day">8dp</dimen>
@@ -132,7 +132,7 @@
     <dimen name="agenda_card_outline_width">2dp</dimen>
     <!-- Standalone agenda card rows (phone). The tablet values are in values-sw600dp. -->
     <dimen name="agenda_card_row_padding_horizontal">12dp</dimen>
-    <dimen name="agenda_date_column_width">72dp</dimen>
+    <dimen name="agenda_date_column_width">44dp</dimen>
     <dimen name="agenda_date_circle_size">44dp</dimen>
     <dimen name="agenda_date_text_size">18sp</dimen>
     <dimen name="agenda_weekday_text_size">12sp</dimen>

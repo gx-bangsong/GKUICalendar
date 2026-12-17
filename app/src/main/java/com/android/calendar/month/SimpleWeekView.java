@@ -20,6 +20,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Paint.Style;
@@ -34,6 +35,7 @@ import android.view.accessibility.AccessibilityManager;
 import com.android.calendar.DynamicTheme;
 import com.android.calendar.Utils;
 import com.android.calendar.calendarcommon2.Time;
+import com.google.android.material.color.MaterialColors;
 
 import java.security.InvalidParameterException;
 import java.text.NumberFormat;
@@ -89,6 +91,8 @@ public class SimpleWeekView extends View {
      * If this month should display week numbers. false if 0, true otherwise.
      */
     public static final String VIEW_PARAMS_SHOW_WK_NUM = "show_wk_num";
+    /** True only for the compact mini-month used in large-screen controls. */
+    public static final String VIEW_PARAMS_IS_MINI_MONTH = "mini_month_style";
     protected static final int DEFAULT_SELECTED_DAY = -1;
     protected static final int DEFAULT_WEEK_START = Time.SUNDAY;
     protected static final int DEFAULT_NUM_DAYS = 7;
@@ -137,6 +141,8 @@ public class SimpleWeekView extends View {
     protected int mHeight = DEFAULT_HEIGHT;
     // Whether the week number should be shown
     protected boolean mShowWeekNum = false;
+    // Applies MD3 theme-role day states to the large-screen mini-month only.
+    protected boolean mIsMiniMonth = false;
     // If this view contains the selected day
     protected boolean mHasSelectedDay = false;
     // If this view contains the today
@@ -166,6 +172,13 @@ public class SimpleWeekView extends View {
     protected int mDaySeparatorColor;
     protected int mTodayOutlineColor;
     protected int mWeekNumColor;
+    private int mMiniMonthOnSurfaceColor;
+    private int mMiniMonthOnSurfaceVariantColor;
+    private int mMiniMonthPrimaryColor;
+    private int mMiniMonthSelectionColor;
+    private int mMiniMonthSelectionTextColor;
+    private final float mMiniMonthTextSizePx;
+    private final float mMiniMonthMarkerRadiusPx;
     Time mLastHoverTime = null;
 
     public SimpleWeekView(Context context) {
@@ -180,6 +193,26 @@ public class SimpleWeekView extends View {
         mTodayOutlineColor = DynamicTheme.getColor(context, "mini_month_today_outline_color");
         mWeekNumColor = DynamicTheme.getColor(context, "month_week_num_color");
         mSelectedDayLine = res.getDrawable(R.drawable.dayline_minical_holo_light);
+        mMiniMonthOnSurfaceColor = MaterialColors.getColor(
+                this, com.google.android.material.R.attr.colorOnSurface, Color.BLACK);
+        mMiniMonthOnSurfaceVariantColor = MaterialColors.getColor(
+                this, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.DKGRAY);
+        mMiniMonthPrimaryColor = MaterialColors.getColor(
+                this, com.google.android.material.R.attr.colorPrimary, Color.BLUE);
+        mMiniMonthSelectionColor = MaterialColors.getColor(
+                this, R.attr.month_agenda_selection_color,
+                MaterialColors.getColor(this,
+                        com.google.android.material.R.attr.colorSecondaryContainer, Color.LTGRAY));
+        mMiniMonthSelectionTextColor = MaterialColors.getColor(
+                this, R.attr.month_agenda_selection_text_color,
+                MaterialColors.getColor(this,
+                        com.google.android.material.R.attr.colorOnSecondaryContainer, Color.BLACK));
+        mMiniMonthTextSizePx = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP, 14,
+                res.getDisplayMetrics());
+        mMiniMonthMarkerRadiusPx = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_DIP, 16,
+                res.getDisplayMetrics());
 
         mTimeZone = Utils.getTimeZone(context, mTZUpdater);
 
@@ -226,6 +259,8 @@ public class SimpleWeekView extends View {
         }
         setTag(params);
         mTimeZone = tz;
+        mIsMiniMonth = params.containsKey(VIEW_PARAMS_IS_MINI_MONTH)
+                && params.get(VIEW_PARAMS_IS_MINI_MONTH) != 0;
         // We keep the current value for any params not present
         if (params.containsKey(VIEW_PARAMS_HEIGHT)) {
             mHeight = params.get(VIEW_PARAMS_HEIGHT);
@@ -416,6 +451,9 @@ public class SimpleWeekView extends View {
      * @param canvas The canvas to draw on
      */
     protected void drawBackground(Canvas canvas) {
+        if (mIsMiniMonth) {
+            return;
+        }
         if (mHasSelectedDay) {
             p.setColor(mSelectedWeekBGColor);
             p.setStyle(Style.FILL);
@@ -439,6 +477,10 @@ public class SimpleWeekView extends View {
      * @param canvas The canvas to draw on
      */
     protected void drawWeekNums(Canvas canvas) {
+        if (mIsMiniMonth) {
+            drawMiniMonthDayNumbers(canvas);
+            return;
+        }
         int y = ((mHeight + MINI_DAY_NUMBER_TEXT_SIZE) / 2) - DAY_SEPARATOR_WIDTH;
         int nDays = mNumCells;
 
@@ -465,6 +507,53 @@ public class SimpleWeekView extends View {
         }
     }
 
+    /** Draws mini-month dates with the same theme-based selected and today states as Month. */
+    private void drawMiniMonthDayNumbers(Canvas canvas) {
+        if (mNumCells == 0 || mWidth <= 0) {
+            return;
+        }
+        final int selectedPosition = mHasSelectedDay
+                ? (mSelectedDay - mWeekStart + 7) % 7 : -1;
+        final float cellWidth = (float) (mWidth - mPadding * 2) / mNumCells;
+        final float centerY = mHeight / 2f;
+        final float markerRadius = Math.min(
+                mMiniMonthMarkerRadiusPx,
+                Math.min((mHeight - getResources().getDisplayMetrics().density * 4f) / 2f,
+                        cellWidth / 2f));
+        final float strokeWidth = getResources().getDisplayMetrics().density;
+
+        mMonthNumPaint.setTextSize(mMiniMonthTextSizePx);
+        mMonthNumPaint.setFakeBoldText(false);
+        mMonthNumPaint.setTextAlign(Align.CENTER);
+        final Paint.FontMetrics fontMetrics = mMonthNumPaint.getFontMetrics();
+        final float baseline = centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f;
+
+        for (int i = 0; i < mNumCells; i++) {
+            final float centerX = mPadding + (i + 0.5f) * cellWidth;
+            final boolean selected = i == selectedPosition;
+            final boolean today = mHasToday && mToday == i;
+
+            if (selected) {
+                p.setStyle(Style.FILL);
+                p.setColor(mMiniMonthSelectionColor);
+                canvas.drawCircle(centerX, centerY, markerRadius, p);
+                mMonthNumPaint.setColor(mMiniMonthSelectionTextColor);
+            } else {
+                if (today) {
+                    p.setStyle(Style.STROKE);
+                    p.setStrokeWidth(strokeWidth);
+                    p.setColor(mMiniMonthPrimaryColor);
+                    canvas.drawCircle(centerX, centerY, markerRadius - strokeWidth / 2f, p);
+                }
+                mMonthNumPaint.setColor(mFocusDay[i]
+                        ? mMiniMonthOnSurfaceColor : mMiniMonthOnSurfaceVariantColor);
+            }
+            canvas.drawText(mDayNumbers[i], centerX, baseline, mMonthNumPaint);
+        }
+        p.setStyle(Style.FILL);
+        mMonthNumPaint.setTextSize(MINI_DAY_NUMBER_TEXT_SIZE);
+    }
+
     /**
      * Draws a horizontal line for separating the weeks. Override this method if
      * you want custom separators.
@@ -472,6 +561,9 @@ public class SimpleWeekView extends View {
      * @param canvas The canvas to draw on
      */
     protected void drawDaySeparators(Canvas canvas) {
+        if (mIsMiniMonth) {
+            return;
+        }
         if (mHasSelectedDay) {
             r.top = 1;
             r.bottom = mHeight - 1;

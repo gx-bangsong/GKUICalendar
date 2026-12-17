@@ -10,8 +10,10 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.android.calendar.calendarcommon2.Time;
 
+import java.util.Calendar;
 import java.util.Formatter;
 import java.util.Locale;
+import java.util.TimeZone;
 
 import ws.xsoh.etar.R;
 
@@ -29,6 +31,8 @@ public class CalendarToolbarHandler {
     // The current selected event's time, used to calculate the date and day of the week
     // for the buttons.
     private long mMilliTime;
+    private String mMonthAgendaRelativeDate;
+    private boolean mMonthAgendaMode;
     private String mTimeZone;
     private long mTodayJulianDay;
     private Handler mMidnightHandler = null; // Used to run a time update every midnight
@@ -63,11 +67,24 @@ public class CalendarToolbarHandler {
         time.set(now);
         mTodayJulianDay = Time.getJulianDay(now, time.getGmtOffset());
         updateTitle();
+        if (mContext instanceof AllInOneActivity) {
+            ((AllInOneActivity) mContext).onToolbarDateChanged();
+        }
         setMidnightHandler();
     }
 
     public void setCurrentMainView(int viewType) {
         mCurrentViewType = viewType;
+        mMonthAgendaRelativeDate = null;
+        mMonthAgendaMode = false;
+        updateTitle();
+    }
+
+    /** Sets the browsing month for 月历＋日程, whose year is conditional on the current year. */
+    public void setMonthAgendaTime(long time) {
+        mCurrentViewType = CalendarController.ViewType.MONTH;
+        mMonthAgendaMode = true;
+        mMilliTime = time;
         updateTitle();
     }
 
@@ -76,6 +93,12 @@ public class CalendarToolbarHandler {
     public void setTime(long time) {
         mMilliTime = time;
         updateTitle();
+    }
+
+    /** Applies the selected-day relative label used only by the month-agenda layout. */
+    public void setMonthAgendaRelativeDate(String label) {
+        mMonthAgendaRelativeDate = label;
+        if (mCurrentViewType == CalendarController.ViewType.MONTH) updateTitle();
     }
 
     private void updateTitle() {
@@ -92,10 +115,15 @@ public class CalendarToolbarHandler {
                 }
                 mToolbar.setTitle(buildMonthYearDate());
                 break;
-            case CalendarController.ViewType.MONTH:
+            case CalendarController.ViewType.MONTH: {
                 mToolbar.setSubtitle("");
-                mToolbar.setTitle(buildMonthYearDate());
+                String monthTitle = mMonthAgendaMode ? buildMonthAgendaDate() : buildMonthYearDate();
+                if (mMonthAgendaRelativeDate != null && !mMonthAgendaRelativeDate.isEmpty()) {
+                    monthTitle += " · " + mMonthAgendaRelativeDate;
+                }
+                mToolbar.setTitle(monthTitle);
                 break;
+            }
             case CalendarController.ViewType.AGENDA:
                 mToolbar.setSubtitle(buildDayOfWeek());
                 mToolbar.setTitle(buildFullDate());
@@ -176,6 +204,21 @@ public class CalendarToolbarHandler {
         String date = DateUtils.formatDateRange(mContext, mFormatter, mMilliTime, mMilliTime,
                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_NO_YEAR, mTimeZone).toString();
         return date;
+    }
+
+    private String buildMonthAgendaDate() {
+        mStringBuilder.setLength(0);
+        Calendar selected = Calendar.getInstance(TimeZone.getTimeZone(mTimeZone), Locale.getDefault());
+        selected.setTimeInMillis(mMilliTime);
+        Calendar today = Calendar.getInstance(TimeZone.getTimeZone(mTimeZone), Locale.getDefault());
+        int flags = DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_NO_MONTH_DAY;
+        if (selected.get(Calendar.YEAR) == today.get(Calendar.YEAR)) {
+            flags |= DateUtils.FORMAT_NO_YEAR;
+        } else {
+            flags |= DateUtils.FORMAT_SHOW_YEAR;
+        }
+        return DateUtils.formatDateRange(
+                mContext, mFormatter, mMilliTime, mMilliTime, flags, mTimeZone).toString();
     }
 
     private String buildMonthDate() {

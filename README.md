@@ -79,6 +79,10 @@ gradle :app:assembleDebug
 ```
 Debug builds are `org.lineageos.etar.debug`, signed with the local debug key. A debug build from another machine may not install over yours.
 
+### Standalone build
+
+The standalone distribution uses `io.github.gxbangsong.gkuicalendar` and can be installed beside the LineageOS build. Build it with `./gradlew -Pdistribution=standalone assembleDebug`. See [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) for install identity and build details.
+
 ### Build and release
 Release APKs are built by the GitHub workflow described in [docs/WORKFLOW.md](docs/WORKFLOW.md). Local builds need none of this.
 

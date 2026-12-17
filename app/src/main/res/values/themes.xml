@@ -12,6 +12,10 @@
         <item name="colorSecondaryContainer">@color/colorSecondaryContainer</item>
         <item name="colorSurface">@color/background_color</item>
         <item name="colorSurfaceContainer">@color/background_color</item>
+        <item name="month_agenda_background_color">#F0F1E5</item>
+        <item name="month_agenda_chip_background_color">#F8F9EF</item>
+        <item name="month_agenda_selection_color">#DDECC1</item>
+        <item name="month_agenda_selection_text_color">#26321D</item>
         <item name="colorOnSurface">#FF1A1C1E</item>
         <item name="colorOnSurfaceVariant">#FF44474E</item>
         <item name="colorOnPrimary">#FFFFFFFF</item>
@@ -34,6 +38,10 @@
         <item name="android:timePickerDialogTheme">@style/Etar.PickerDialog</item>
         <item name="colorPrimary">@color/colorPrimary</item><item name="colorOnPrimary">#FFFFFFFF</item>
         <item name="colorSurface">#FFFAFAFA</item><item name="colorSurfaceContainer">#FFF0F1F1</item>
+        <item name="month_agenda_background_color">#FFF0F1E5</item>
+        <item name="month_agenda_chip_background_color">#FFF8F9EF</item>
+        <item name="month_agenda_selection_color">#FFDDECC1</item>
+        <item name="month_agenda_selection_text_color">#FF26321D</item>
         <item name="colorOnSurface">#FF1A1C1E</item><item name="colorOnSurfaceVariant">#FF44474E</item>
         <item name="colorOutline">#FF73777F</item><item name="colorOutlineVariant">#FFC3C6CF</item>
         <item name="colorError">#FFBA1A1A</item><item name="colorOnError">#FFFFFFFF</item>
@@ -52,6 +60,10 @@
         <item name="android:timePickerDialogTheme">@style/Etar.PickerDialog</item>
         <item name="colorPrimary">@color/colorPrimary</item><item name="colorOnPrimary">#FF003731</item>
         <item name="colorSurface">@color/bg_dark</item><item name="colorSurfaceContainer">#FF3A3A3A</item>
+        <item name="month_agenda_background_color">#FF202521</item>
+        <item name="month_agenda_chip_background_color">#FF2E3531</item>
+        <item name="month_agenda_selection_color">#FF385346</item>
+        <item name="month_agenda_selection_text_color">#FFE7F0DE</item>
         <item name="colorOnSurface">#FFE6E1E5</item><item name="colorOnSurfaceVariant">#FFC5C6C8</item>
         <item name="colorOutline">#FF8F9193</item><item name="colorOutlineVariant">#FF454749</item>
         <item name="colorError">#FFFFB4AB</item><item name="colorOnError">#FF690005</item>
@@ -69,6 +81,10 @@
         <item name="android:timePickerDialogTheme">@style/Etar.PickerDialog</item>
         <item name="colorPrimary">@color/colorPrimary</item><item name="colorOnPrimary">#FF003731</item>
         <item name="colorSurface">@color/bg_black</item><item name="colorSurfaceContainer">@color/bg_black</item>
+        <item name="month_agenda_background_color">@color/bg_black</item>
+        <item name="month_agenda_chip_background_color">#FF151515</item>
+        <item name="month_agenda_selection_color">#FF385346</item>
+        <item name="month_agenda_selection_text_color">#FFE7F0DE</item>
         <item name="colorOnSurface">#FFF1F1F1</item><item name="colorOnSurfaceVariant">#FFC5C6C8</item>
         <item name="colorOutline">#FF8F9193</item><item name="colorOutlineVariant">#FF454749</item>
         <item name="colorError">#FFFFB4AB</item><item name="colorOnError">#FF690005</item>

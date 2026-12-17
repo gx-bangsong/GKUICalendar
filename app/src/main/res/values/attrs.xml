@@ -15,6 +15,11 @@
 -->
 
 <resources>
+    <attr name="month_agenda_background_color" format="color" />
+    <attr name="month_agenda_chip_background_color" format="color" />
+    <attr name="month_agenda_selection_color" format="color" />
+    <attr name="month_agenda_selection_text_color" format="color" />
+
     <declare-styleable name="CustomWidget">
         <attr name="light_dark" format="color"/>
         <attr name="settings_titleText" format="reference|color" />

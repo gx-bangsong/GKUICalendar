@@ -717,7 +717,8 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         super.onAttach(context);
         mActivity = (AppCompatActivity) context;
         // Ensure that mIsTabletConfig is set before creating the menu.
-        mIsTabletConfig = Utils.getConfigBool(mActivity, R.bool.tablet_config);
+        mIsTabletConfig = LargeScreenLayoutRules.isLargeWindow(
+                mActivity.getResources().getConfiguration().screenWidthDp);
         mController = CalendarController.getInstance(mActivity);
         mController.registerEventHandler(R.layout.event_info, this);
         mEditResponseHelper = new EditResponseHelper(mActivity);

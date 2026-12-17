@@ -1,0 +1,201 @@
+name: Android UI tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ui-tests:
+    name: UI tests (${{ matrix.distribution }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distribution: legacy
+            expected_application_id: org.lineageos.etar.debug
+          - distribution: standalone
+            expected_application_id: io.github.gxbangsong.gkuicalendar.debug
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Android SDK build components
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools emulator platforms;android-36 build-tools;36.0.0 system-images;android-35;google_apis;x86_64
+
+      - name: Enable and verify Linux KVM acceleration
+        run: |
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+
+      - name: Run calendar screenshot tests on a tablet emulator
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
+          EXPECTED_APPLICATION_ID: ${{ matrix.expected_application_id }}
+        run: |
+          set -euo pipefail
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME" "artifacts/test-logs/$DISTRIBUTION" "artifacts/screenshots/$DISTRIBUTION"
+          emulator_log="artifacts/test-logs/$DISTRIBUTION/emulator.log"
+          gradle_log="artifacts/test-logs/$DISTRIBUTION/gradle.log"
+          if ! avdmanager create avd --force --name calendar-tablet \
+            --package 'system-images;android-35;google_apis;x86_64' --device 'Nexus 10' \
+            > "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" 2>&1; then
+            diagnostic=$(tail -n 80 "artifacts/test-logs/$DISTRIBUTION/avdmanager.log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=AVD creation log::$diagnostic"
+            exit 1
+          fi
+          cat "artifacts/test-logs/$DISTRIBUTION/avdmanager.log"
+          avd_list=$("$ANDROID_HOME/emulator/emulator" -list-avds)
+          if ! grep -Fxq calendar-tablet <<< "$avd_list"; then
+            echo "::error title=AVD list::${avd_list//%/%25}"
+            exit 1
+          fi
+          "$ANDROID_HOME/emulator/emulator" -port 5554 -avd calendar-tablet \
+            -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim \
+            -camera-back none -camera-front none -accel on > "$emulator_log" 2>&1 &
+          emulator_pid=$!
+          cleanup() {
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || kill "$emulator_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          sleep 10
+          if ! kill -0 "$emulator_pid" 2>/dev/null; then
+            echo 'Emulator process exited before adb connected.'
+            diagnostic=$(tail -n 80 "$emulator_log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=Emulator startup log::$diagnostic"
+            exit 1
+          fi
+          if ! timeout 180s adb -s emulator-5554 wait-for-device; then
+            echo 'adb did not connect to the emulator within 180 seconds.'
+            adb devices -l || true
+            diagnostic=$(tail -n 80 "$emulator_log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=Emulator startup log::$diagnostic"
+            exit 1
+          fi
+          boot_deadline=$((SECONDS + 180))
+          until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
+            if [ "$SECONDS" -ge "$boot_deadline" ]; then
+              echo 'Emulator did not finish booting within 180 seconds.'
+              adb devices -l || true
+              tail -n 200 "$emulator_log"
+              exit 1
+            fi
+            sleep 5
+          done
+          adb -s emulator-5554 shell wm size 1280x800
+          adb -s emulator-5554 shell wm density 160
+          adb -s emulator-5554 shell settings put system accelerometer_rotation 0
+          adb -s emulator-5554 shell settings put system user_rotation 1
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+
+          set +e
+          ./gradlew -Pdistribution="$DISTRIBUTION" connectedDebugAndroidTest --stacktrace > "$gradle_log" 2>&1
+          test_status=$?
+          set -e
+          cat "$gradle_log"
+          adb -s emulator-5554 exec-out screencap -p \
+            > "artifacts/screenshots/$DISTRIBUTION/emulator-final.png" || true
+          adb -s emulator-5554 pull "/sdcard/Android/data/$EXPECTED_APPLICATION_ID/files/ui-screenshots" \
+            "artifacts/screenshots/$DISTRIBUTION" || true
+          if [ "$test_status" -ne 0 ]; then
+            adb -s emulator-5554 logcat -d -v time \
+              > "artifacts/test-logs/$DISTRIBUTION/logcat.log" || true
+            grep -E 'FATAL EXCEPTION|E/AndroidRuntime|ANR in ' \
+              "artifacts/test-logs/$DISTRIBUTION/logcat.log" | tail -n 5 \
+              > "artifacts/test-logs/$DISTRIBUTION/runtime-errors.log" || true
+            while IFS= read -r line; do
+              diagnostic=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+              echo "::error title=Android runtime diagnostic::$diagnostic"
+            done < "artifacts/test-logs/$DISTRIBUTION/runtime-errors.log"
+            python3 .github/scripts/annotate-gradle-failure.py "$gradle_log" connectedDebugAndroidTest
+            exit "$test_status"
+          fi
+          APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          actual_application_id=$("$APK_ANALYZER" manifest application-id app/build/outputs/apk/debug/app-debug.apk)
+          if [[ "$actual_application_id" != "$EXPECTED_APPLICATION_ID" ]]; then
+            echo "::error title=Unexpected APK application ID::Expected $EXPECTED_APPLICATION_ID but built $actual_application_id for $DISTRIBUTION."
+            exit 1
+          fi
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: calendar-test-logs-${{ matrix.distribution }}
+          path: artifacts/test-logs/${{ matrix.distribution }}/**
+          if-no-files-found: warn
+
+      - name: Index screenshots for agent review
+        if: always()
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          distribution = os.environ["DISTRIBUTION"]
+          root = Path("artifacts/screenshots") / distribution
+          images = sorted(path for path in root.rglob("*.png") if path.is_file()) if root.exists() else []
+          manifest = root / "SCREENSHOTS.md"
+          manifest.parent.mkdir(parents=True, exist_ok=True)
+          lines = [f"# {distribution} emulator screenshots", ""]
+          if images:
+              lines.extend(f"- `{path.relative_to(root)}`" for path in images)
+          else:
+              lines.append("No screenshots were produced by this run.")
+          manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary_lines = [f"## {distribution} screenshot handoff", ""]
+          if images:
+              summary_lines.extend(f"- `{path.relative_to(root)}`" for path in images)
+              summary_lines.extend(["", f"Download artifact `calendar-screenshots-{distribution}` to review the PNG files."])
+          else:
+              summary_lines.append("No PNG screenshots were captured; inspect the emulator startup/test logs.")
+          with summary.open("a", encoding="utf-8") as output:
+              output.write("\n".join(summary_lines) + "\n")
+          PY
+
+      - name: Publish screenshots for agent review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: calendar-screenshots-${{ matrix.distribution }}
+          path: artifacts/screenshots/${{ matrix.distribution }}/**
+          if-no-files-found: warn
+
+      - name: Upload emulator test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ui-test-reports-${{ matrix.distribution }}
+          path: |
+            app/build/reports/androidTests/connected/**
+            app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: ignore
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: calendar-${{ matrix.distribution }}-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk

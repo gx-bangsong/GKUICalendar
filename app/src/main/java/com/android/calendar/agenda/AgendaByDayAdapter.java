@@ -182,6 +182,17 @@ public class AgendaByDayAdapter extends BaseAdapter {
         return (getItemViewType(position) == TYPE_DAY);
     }
 
+    /**
+     * Formats exactly one weekday label into the adapter's reusable formatter. Formatter appends
+     * to its backing StringBuilder, so clear it before each recycled agenda row is bound.
+     */
+    static String formatWeekdayLabel(Context context, Formatter formatter, StringBuilder builder,
+            long millis, String timeZone, int flags) {
+        builder.setLength(0);
+        return DateUtils.formatDateRange(context, formatter, millis, millis, flags, timeZone)
+                .toString();
+    }
+
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
         if ((mRowInfo == null) || (position > mRowInfo.size())) {
@@ -304,10 +315,9 @@ public class AgendaByDayAdapter extends BaseAdapter {
                 Time eventDate = new Time(mTimeZone);
                 eventDate.setJulianDay(row.mDay);
                 holder.agendaDate.setText(String.format(Locale.getDefault(), "%d", eventDate.getDay()));
-                String dayLabel = Utils.getDayOfWeekString(row.mDay, mTodayJulianDay,
-                        eventDate.toMillis(), mContext)
-                        .replace("今天，", "").replace("今天, ", "")
-                        .replace("星期", "").replace("周", "");
+                int weekdayFlags = DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY;
+                String dayLabel = formatWeekdayLabel(mContext, mFormatter, mStringBuilder,
+                        eventDate.toMillis(), mTimeZone, weekdayFlags);
                 holder.agendaDay.setText(dayLabel);
                 if (row.mDay == mTodayJulianDay) {
                     holder.agendaDate.setBackgroundResource(R.drawable.circle);
