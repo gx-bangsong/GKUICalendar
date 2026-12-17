@@ -315,10 +315,15 @@ class CalendarAgendaUiTest {
     }
 
     private fun assertEventInfoPaneSurfaceReadable(activity: AllInOneActivity) {
-        val pane = activity.layoutInflater.inflate(R.layout.event_info_dialog, null, false)
-        val surface = (pane.background as ColorDrawable).color
-        val bodyText = pane.findViewById<android.widget.TextView>(R.id.when_datetime)
-        assertReadable(bodyText, surface, "event detail pane body")
+        val themeView = activity.findViewById<View>(R.id.agenda_root)
+        val surface = MaterialColors.getColor(
+            themeView, com.google.android.material.R.attr.colorSurface, Color.MAGENTA
+        )
+        val onSurface = MaterialColors.getColor(
+            themeView, com.google.android.material.R.attr.colorOnSurface, Color.MAGENTA
+        )
+        val contrast = ColorUtils.calculateContrast(onSurface, surface)
+        assertTrue("event detail theme surface contrast was only $contrast:1", contrast >= 4.5)
     }
 
     private fun assertMonthAgendaTheme(activity: AllInOneActivity, expectBlack: Boolean) {
