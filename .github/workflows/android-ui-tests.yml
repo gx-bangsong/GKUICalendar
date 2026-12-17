@@ -143,7 +143,39 @@ jobs:
           path: artifacts/test-logs/${{ matrix.distribution }}/**
           if-no-files-found: warn
 
-      - name: Upload screenshots
+      - name: Index screenshots for agent review
+        if: always()
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          distribution = os.environ["DISTRIBUTION"]
+          root = Path("artifacts/screenshots") / distribution
+          images = sorted(path for path in root.rglob("*.png") if path.is_file()) if root.exists() else []
+          manifest = root / "SCREENSHOTS.md"
+          manifest.parent.mkdir(parents=True, exist_ok=True)
+          lines = [f"# {distribution} emulator screenshots", ""]
+          if images:
+              lines.extend(f"- `{path.relative_to(root)}`" for path in images)
+          else:
+              lines.append("No screenshots were produced by this run.")
+          manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary_lines = [f"## {distribution} screenshot handoff", ""]
+          if images:
+              summary_lines.extend(f"- `{path.relative_to(root)}`" for path in images)
+              summary_lines.extend(["", f"Download artifact `calendar-screenshots-{distribution}` to review the PNG files."])
+          else:
+              summary_lines.append("No PNG screenshots were captured; inspect the emulator startup/test logs.")
+          with summary.open("a", encoding="utf-8") as output:
+              output.write("\n".join(summary_lines) + "\n")
+          PY
+
+      - name: Publish screenshots for agent review
         if: always()
         uses: actions/upload-artifact@v4
         with:
