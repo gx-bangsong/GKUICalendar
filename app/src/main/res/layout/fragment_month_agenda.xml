@@ -6,7 +6,7 @@
     android:id="@+id/agenda_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurfaceContainer"
+    android:background="?attr/month_agenda_schedule_background_color"
     android:orientation="vertical">
 
     <LinearLayout
@@ -19,6 +19,7 @@
             android:id="@+id/agenda_grid_column"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/colorSurfaceContainer"
             android:orientation="vertical">
 
             <LinearLayout

@@ -21,7 +21,7 @@ languages in sync; an empty section fails the release build before Gradle starts
 ### 本次更新
 
 - **平板详情更易读**：事件详情面板使用当前主题的表面颜色，避免暗色主题下浅色文字落在浅色背景上。
-- **月历区域背景统一**：工具栏颜色延伸到月历与月份导航区域；AMOLED 纯黑主题仍保持纯黑。
+- **月历区域背景统一**：工具栏颜色延伸到星期栏、月历与月份导航区域，所选日期的日程区域保留独立背景；AMOLED 纯黑主题仍保持纯黑。
 - **日程星期标签更整洁**：修复星期标签重复内容，并在窄卡片中限制为单行、过长时省略。
 - **双安装包可区分**：发布系统版与独立版 APK，包名分别为 `org.lineageos.etar` 和 `io.github.gxbangsong.gkuicalendar`；构建时核验包名、版本与签名，并为两个 APK 分别生成校验和。
 - **更顺手的月历＋日程**：在月历下方查看所选日期的日程，并快速切换月份；也可以在经典月历与月历＋日程布局间选择。
@@ -34,7 +34,7 @@ languages in sync; an empty section fails the release build before Gradle starts
 ### What's new
 
 - **Clearer event details on tablets**: the event-details pane uses the active theme surface, avoiding light text on a light background in dark themes.
-- **Consistent month-area background**: the toolbar color extends across the calendar and month-navigation strip; AMOLED pure black remains black.
+- **Consistent month-area background**: the toolbar color extends across the weekday row, calendar and month-navigation strip, while the selected-day agenda retains its separate surface; AMOLED pure black remains black.
 - **Cleaner weekday labels**: fixed repeated weekday text and constrain long labels to one line with ellipsis in narrow agenda cards.
 - **Distinct install packages**: releases include system and standalone APKs with application IDs `org.lineageos.etar` and `io.github.gxbangsong.gkuicalendar`; the build verifies package IDs, matching versions and signatures, and generates a checksum for each APK.
 - **A more useful month-and-agenda view**: see the selected day's agenda below the month grid, jump between months, and choose between the classic calendar and month-plus-agenda layouts.

@@ -330,11 +330,12 @@ class CalendarAgendaUiTest {
         val root = activity.findViewById<View>(R.id.agenda_root)
         val background = (root.background as ColorDrawable).color
         val themedBackground = MaterialColors.getColor(
-            root, R.attr.month_agenda_background_color, Color.MAGENTA
+            root, R.attr.month_agenda_schedule_background_color, Color.MAGENTA
         )
-        assertEquals("month content must use its theme surface", themedBackground, background)
+        assertEquals("selected-day schedule must use its separate theme surface",
+            themedBackground, background)
         if (expectBlack) {
-            assertEquals("AMOLED month surface should be pure black", Color.BLACK, background)
+            assertEquals("AMOLED schedule surface should be pure black", Color.BLACK, background)
         } else {
             assertTrue(
                 "dark month surface must not resolve to the light palette",
@@ -347,9 +348,17 @@ class CalendarAgendaUiTest {
         val themedToolbarBackground = MaterialColors.getColor(
             toolbar, com.google.android.material.R.attr.colorSurfaceContainer, Color.MAGENTA
         )
-        assertEquals("toolbar must use the dark surface container", themedToolbarBackground, toolbarBackground)
-        assertEquals("month calendar surface should continue the toolbar color",
-            toolbarBackground, background)
+        assertEquals("toolbar must use the surface container", themedToolbarBackground, toolbarBackground)
+        val monthGridColumn = activity.findViewById<View>(R.id.agenda_grid_column)
+        val monthGridBackground = (monthGridColumn.background as ColorDrawable).color
+        assertEquals("month grid and month-chip strip should continue the toolbar color",
+            toolbarBackground, monthGridBackground)
+        if (expectBlack) {
+            assertEquals("AMOLED toolbar surface should remain pure black", Color.BLACK, toolbarBackground)
+        } else {
+            assertTrue("selected-day schedule should retain a distinct surface from the toolbar",
+                background != toolbarBackground)
+        }
         val toolbarTitle = (0 until toolbar.childCount)
             .map { toolbar.getChildAt(it) }
             .filterIsInstance<android.widget.TextView>()
@@ -374,7 +383,7 @@ class CalendarAgendaUiTest {
             if (dayText.currentTextColor == selectionText) {
                 selectedDayText = dayText
             } else if (dayText.alpha >= 0.99f) {
-                assertReadable(dayText, background, "month day ${dayText.text}")
+                assertReadable(dayText, toolbarBackground, "month day ${dayText.text}")
             }
         }
         assertNotNull("selected date should be visible in the month grid", selectedDayText)
@@ -383,7 +392,7 @@ class CalendarAgendaUiTest {
 
         val weekdays = activity.findViewById<android.widget.LinearLayout>(R.id.agenda_weekdays)
         for (index in 0 until weekdays.childCount) {
-            assertReadable(weekdays.getChildAt(index) as android.widget.TextView, background, "weekday $index")
+            assertReadable(weekdays.getChildAt(index) as android.widget.TextView, toolbarBackground, "weekday $index")
         }
 
         val chips = activity.findViewById<com.google.android.material.chip.ChipGroup>(
@@ -392,7 +401,7 @@ class CalendarAgendaUiTest {
         for (index in 0 until chips.childCount) {
             val yearLabel = chips.getChildAt(index) as? android.widget.TextView ?: continue
             if (yearLabel is com.google.android.material.chip.Chip) continue
-            assertReadable(yearLabel, background, "year separator ${yearLabel.text}")
+            assertReadable(yearLabel, toolbarBackground, "year separator ${yearLabel.text}")
         }
         val monthNavigationChips = (0 until chips.childCount)
             .mapNotNull { chips.getChildAt(it) as? com.google.android.material.chip.Chip }
