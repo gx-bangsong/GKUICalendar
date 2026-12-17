@@ -32,7 +32,8 @@ public class AgendaWeekdayLabelTest {
         String second = AgendaByDayAdapter.formatWeekdayLabel(context,
                 secondDay, "UTC", flags);
         String expectedSecond = DateUtils.formatDateRange(
-                context, secondDay, secondDay, flags, "UTC");
+                context, new java.util.Formatter(new StringBuilder(), Locale.getDefault()),
+                secondDay, secondDay, flags, "UTC").toString();
 
         assertNotEquals("adjacent dates should have distinct weekday labels", first, second);
         assertEquals("row should show only its own weekday label", expectedSecond, second);

@@ -184,7 +184,9 @@ public class AgendaByDayAdapter extends BaseAdapter {
 
     /** Formats one locale-aware weekday label without sharing mutable formatter state. */
     static String formatWeekdayLabel(Context context, long millis, String timeZone, int flags) {
-        return DateUtils.formatDateRange(context, millis, millis, flags, timeZone);
+        Formatter formatter = new Formatter(new StringBuilder(), Locale.getDefault());
+        return DateUtils.formatDateRange(
+                context, formatter, millis, millis, flags, timeZone).toString();
     }
 
     @Override
