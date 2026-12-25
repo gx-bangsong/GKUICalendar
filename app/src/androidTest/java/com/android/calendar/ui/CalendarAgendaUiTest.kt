@@ -158,13 +158,18 @@ class CalendarAgendaUiTest {
                 assertEquals("the device screenshot must show December 2026",
                     expectedMonth, activity.findViewById<View>(R.id.agenda_grid_clip).contentDescription.toString())
                 val labelsByDay = visibleLunarLabelsByDay(grid)
+                val body = activity.findViewById<View>(R.id.agenda_body)
+                val gridColumn = activity.findViewById<View>(R.id.agenda_grid_column)
+                val geometry = "screen=${activity.resources.configuration.screenWidthDp}x" +
+                    "${activity.resources.configuration.screenHeightDp}dp, body=${body.width}x${body.height}, " +
+                    "gridColumn=${gridColumn.width}x${gridColumn.height}, cells=${grid.childCount}"
                 for ((day, expected) in targetDays) {
                     assertTrue(
                         "2026-12-$day solar cell must be attached; visible cell labels: $labelsByDay",
                         day in labelsByDay
                     )
                     assertTrue(
-                        "2026-12-$day lunar label should not be blank; visible cell labels: $labelsByDay",
+                        "2026-12-$day lunar label should not be blank; $geometry; visible cell labels: $labelsByDay",
                         labelsByDay[day]?.first.orEmpty().isNotBlank()
                     )
                     assertEquals("lunar text view must be visible for 2026-12-$day", View.VISIBLE, labelsByDay[day]?.second)
