@@ -119,15 +119,12 @@ class CalendarAgendaUiTest {
             "LunarHelper must compute a non-empty lunar date for each target day",
             targetDays.values.all { it.isNotBlank() }
         )
-        val firstDayOfWeek = com.android.calendar.Utils.getFirstDayOfWeekAsCalendar(targetContext)
-        val firstCellJulian = com.android.calendar.monthagenda.MonthGridMath.julianDay(2026, 12, 1) -
-            com.android.calendar.monthagenda.MonthGridMath.leadingBlanks(2026, 11, firstDayOfWeek)
         val deadline = android.os.SystemClock.uptimeMillis() + 20_000
         var rendered = false
         while (android.os.SystemClock.uptimeMillis() < deadline && !rendered) {
             instrumentation.runOnMainSync {
                 val grid = activity.findViewById<RecyclerView>(R.id.agenda_grid)
-                val labelsByDay = visibleLunarLabelsByDay(grid, firstCellJulian)
+                val labelsByDay = visibleLunarLabelsByDay(grid)
                 rendered = targetDays.all { (day, expected) -> labelsByDay[day] == expected }
             }
             if (!rendered) android.os.SystemClock.sleep(100)
@@ -150,9 +147,16 @@ class CalendarAgendaUiTest {
                     }.time)
                 assertEquals("the device screenshot must show December 2026",
                     expectedMonth, activity.findViewById<View>(R.id.agenda_grid_clip).contentDescription.toString())
-                val labelsByDay = visibleLunarLabelsByDay(grid, firstCellJulian)
+                val labelsByDay = visibleLunarLabelsByDay(grid)
                 for ((day, expected) in targetDays) {
-                    assertTrue("2026-12-$day lunar label should not be blank", labelsByDay[day].orEmpty().isNotBlank())
+                    assertTrue(
+                        "2026-12-$day solar cell must be attached; visible cell labels: $labelsByDay",
+                        day in labelsByDay
+                    )
+                    assertTrue(
+                        "2026-12-$day lunar label should not be blank; visible cell labels: $labelsByDay",
+                        labelsByDay[day].orEmpty().isNotBlank()
+                    )
                     assertEquals("wrong rendered lunar label for 2026-12-$day", expected, labelsByDay[day])
                 }
             }
@@ -553,16 +557,14 @@ class CalendarAgendaUiTest {
         return instrumentation.startActivitySync(launchIntent) as AllInOneActivity
     }
 
-    private fun visibleLunarLabelsByDay(grid: RecyclerView, firstCellJulian: Int): Map<Int, String> =
+    private fun visibleLunarLabelsByDay(grid: RecyclerView): Map<Int, String> =
         (0 until grid.childCount).mapNotNull { index ->
             val cell = grid.getChildAt(index) as? MonthDayCellView ?: return@mapNotNull null
-            val position = grid.getChildAdapterPosition(cell)
-            if (position == RecyclerView.NO_POSITION) return@mapNotNull null
-            val ymd = com.android.calendar.monthagenda.MonthGridMath.ymd(firstCellJulian + position)
-            if (ymd[0] != 2026 || ymd[1] != 12) return@mapNotNull null
             val column = cell.getChildAt(0) as? android.widget.LinearLayout ?: return@mapNotNull null
-            val lunarText = column.getChildAt(1) as? android.widget.TextView ?: return@mapNotNull null
-            ymd[2] to lunarText.text.toString()
+            val dayLabel = column.getChildAt(0) as? android.widget.TextView ?: return@mapNotNull null
+            val lunarLabel = column.getChildAt(1) as? android.widget.TextView ?: return@mapNotNull null
+            val day = dayLabel.text.toString().toIntOrNull() ?: return@mapNotNull null
+            day to lunarLabel.text.toString()
         }.toMap()
 
     private fun waitFor(viewId: String): Boolean =
