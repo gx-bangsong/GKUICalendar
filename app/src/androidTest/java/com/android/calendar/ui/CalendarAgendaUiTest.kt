@@ -89,6 +89,90 @@ class CalendarAgendaUiTest {
     }
 
     @Test
+    fun december2026LunarLabelsAreRenderedForEveryTargetDay() {
+        val activity = launchMonthAgenda(
+            lunarMode = "always",
+            homeTimezone = "Asia/Shanghai",
+            startAtMillis = java.util.GregorianCalendar(
+                java.util.TimeZone.getTimeZone("UTC")
+            ).apply {
+                clear()
+                set(2026, java.util.Calendar.DECEMBER, 14, 12, 0, 0)
+            }.timeInMillis
+        )
+        if (!waitFor("agenda_grid")) {
+            activity.finish()
+            instrumentation.runOnMainSync {
+                com.android.calendar.Utils.setTimeZone(
+                    targetContext,
+                    android.provider.CalendarContract.CalendarCache.TIMEZONE_TYPE_AUTO
+                )
+            }
+            throw AssertionError("December 2026 month grid did not render")
+        }
+
+        val targetDays = (11..16).associateWith { day ->
+            val julianDay = com.android.calendar.monthagenda.MonthGridMath.julianDay(2026, 12, day)
+            com.android.calendar.lunar.LunarHelper.getLunarDayText(julianDay)
+        }
+        assertTrue(
+            "LunarHelper must compute a non-empty lunar date for each target day",
+            targetDays.values.all { it.isNotBlank() }
+        )
+        val firstDayOfWeek = com.android.calendar.Utils.getFirstDayOfWeekAsCalendar(targetContext)
+        val firstCellJulian = com.android.calendar.monthagenda.MonthGridMath.julianDay(2026, 12, 1) -
+            com.android.calendar.monthagenda.MonthGridMath.leadingBlanks(2026, 11, firstDayOfWeek)
+        val deadline = android.os.SystemClock.uptimeMillis() + 20_000
+        var rendered = false
+        while (android.os.SystemClock.uptimeMillis() < deadline && !rendered) {
+            instrumentation.runOnMainSync {
+                val grid = activity.findViewById<RecyclerView>(R.id.agenda_grid)
+                val labelsByDay = visibleLunarLabelsByDay(grid, firstCellJulian)
+                rendered = targetDays.all { (day, expected) -> labelsByDay[day] == expected }
+            }
+            if (!rendered) android.os.SystemClock.sleep(100)
+        }
+
+        try {
+            instrumentation.runOnMainSync {
+                val grid = activity.findViewById<RecyclerView>(R.id.agenda_grid)
+                assertTrue("month grid should contain rendered day cells", grid.childCount > 0)
+                val expectedMonth = java.text.SimpleDateFormat(
+                    android.text.format.DateFormat.getBestDateTimePattern(
+                        java.util.Locale.getDefault(), "yMMMM"
+                    ), java.util.Locale.getDefault()
+                ).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Shanghai") }
+                    .format(java.util.GregorianCalendar(
+                        java.util.TimeZone.getTimeZone("Asia/Shanghai")
+                    ).apply {
+                        clear()
+                        set(2026, java.util.Calendar.DECEMBER, 1)
+                    }.time)
+                assertEquals("the device screenshot must show December 2026",
+                    expectedMonth, activity.findViewById<View>(R.id.agenda_grid_clip).contentDescription.toString())
+                val labelsByDay = visibleLunarLabelsByDay(grid, firstCellJulian)
+                for ((day, expected) in targetDays) {
+                    assertTrue("2026-12-$day lunar label should not be blank", labelsByDay[day].orEmpty().isNotBlank())
+                    assertEquals("wrong rendered lunar label for 2026-12-$day", expected, labelsByDay[day])
+                }
+            }
+        } finally {
+            // This must run while the activity still displays the target month, including on failure.
+            try {
+                captureScreenshot("lunar-labels-2026-12-11-to-16.png")
+            } finally {
+                activity.finish()
+                instrumentation.runOnMainSync {
+                    com.android.calendar.Utils.setTimeZone(
+                        targetContext,
+                        android.provider.CalendarContract.CalendarCache.TIMEZONE_TYPE_AUTO
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun selectedDateColumnDoesNotAnnounceTheWeekdayTwice() {
         val activity = launchMonthAgenda()
         val selectedWeekday = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
@@ -423,9 +507,13 @@ class CalendarAgendaUiTest {
         showMonthChips: Boolean = true,
         showRelativeDate: Boolean = true,
         theme: String = "system",
-        pureBlack: Boolean = false
+        pureBlack: Boolean = false,
+        lunarMode: String? = null,
+        homeTimezone: String? = null,
+        startAtMillis: Long? = null
     ): AllInOneActivity {
-        targetContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
+        val preferences = targetContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val editor = preferences.edit()
             .putString(KEY_THEME, theme)
             .putBoolean(KEY_PURE_BLACK, pureBlack)
             .putInt(KEY_START_VIEW, VIEW_MONTH)
@@ -433,7 +521,8 @@ class CalendarAgendaUiTest {
             .putBoolean(KEY_SHOW_MONTH_CHIPS, showMonthChips)
             .putBoolean(KEY_SHOW_RELATIVE_DATE, showRelativeDate)
             .putBoolean(KEY_SKIP_DOZE_CHECK, true)
-            .commit()
+        lunarMode?.let { editor.putString(KEY_LUNAR_MODE, it) }
+        editor.commit()
 
         val packageName = targetContext.packageName
         for (permission in arrayOf(
@@ -448,13 +537,33 @@ class CalendarAgendaUiTest {
         instrumentation.uiAutomation.executeShellCommand(
             "appops set $packageName SCHEDULE_EXACT_ALARM allow"
         ).close()
+        homeTimezone?.let { timeZone ->
+            instrumentation.runOnMainSync {
+                com.android.calendar.Utils.setTimeZone(targetContext, timeZone)
+            }
+        }
 
         val launchIntent = targetContext.packageManager
             .getLaunchIntentForPackage(packageName)
             ?: error("No launcher activity found for $packageName")
+        startAtMillis?.let {
+            launchIntent.data = android.net.Uri.parse("content://calendar/time/$it")
+        }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         return instrumentation.startActivitySync(launchIntent) as AllInOneActivity
     }
+
+    private fun visibleLunarLabelsByDay(grid: RecyclerView, firstCellJulian: Int): Map<Int, String> =
+        (0 until grid.childCount).mapNotNull { index ->
+            val cell = grid.getChildAt(index) as? MonthDayCellView ?: return@mapNotNull null
+            val position = grid.getChildAdapterPosition(cell)
+            if (position == RecyclerView.NO_POSITION) return@mapNotNull null
+            val ymd = com.android.calendar.monthagenda.MonthGridMath.ymd(firstCellJulian + position)
+            if (ymd[0] != 2026 || ymd[1] != 12) return@mapNotNull null
+            val column = cell.getChildAt(0) as? android.widget.LinearLayout ?: return@mapNotNull null
+            val lunarText = column.getChildAt(1) as? android.widget.TextView ?: return@mapNotNull null
+            ymd[2] to lunarText.text.toString()
+        }.toMap()
 
     private fun waitFor(viewId: String): Boolean =
         device.wait(Until.hasObject(By.res(targetContext.packageName, viewId)), 20_000)
@@ -476,5 +585,6 @@ class CalendarAgendaUiTest {
         const val KEY_SHOW_MONTH_CHIPS = "month_agenda_show_month_chips"
         const val KEY_SHOW_RELATIVE_DATE = "month_agenda_show_relative_date"
         const val KEY_SKIP_DOZE_CHECK = "pref_do_not_check_battery_optimization"
+        const val KEY_LUNAR_MODE = "pref_lunar_mode"
     }
 }
