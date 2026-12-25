@@ -100,6 +100,15 @@ class CalendarAgendaUiTest {
                 set(2026, java.util.Calendar.DECEMBER, 14, 12, 0, 0)
             }.timeInMillis
         )
+        assertEquals(
+            "instrumentation must apply the requested ALWAYS lunar setting",
+            com.android.calendar.lunar.LunarMode.ALWAYS,
+            com.android.calendar.Utils.getLunarMode(targetContext)
+        )
+        assertTrue(
+            "the deterministic fixture needs at least one enabled lunar festival",
+            com.android.calendar.Utils.getEnabledLunarFestivals(targetContext).isNotEmpty()
+        )
         if (!waitFor("agenda_grid")) {
             activity.finish()
             instrumentation.runOnMainSync {
@@ -125,7 +134,8 @@ class CalendarAgendaUiTest {
             instrumentation.runOnMainSync {
                 val grid = activity.findViewById<RecyclerView>(R.id.agenda_grid)
                 val labelsByDay = visibleLunarLabelsByDay(grid)
-                rendered = targetDays.all { (day, expected) -> labelsByDay[day] == expected }
+                rendered = targetDays.all { (day, expected) -> labelsByDay[day]?.first == expected &&
+                    labelsByDay[day]?.second == View.VISIBLE }
             }
             if (!rendered) android.os.SystemClock.sleep(100)
         }
@@ -155,9 +165,10 @@ class CalendarAgendaUiTest {
                     )
                     assertTrue(
                         "2026-12-$day lunar label should not be blank; visible cell labels: $labelsByDay",
-                        labelsByDay[day].orEmpty().isNotBlank()
+                        labelsByDay[day]?.first.orEmpty().isNotBlank()
                     )
-                    assertEquals("wrong rendered lunar label for 2026-12-$day", expected, labelsByDay[day])
+                    assertEquals("lunar text view must be visible for 2026-12-$day", View.VISIBLE, labelsByDay[day]?.second)
+                    assertEquals("wrong rendered lunar label for 2026-12-$day", expected, labelsByDay[day]?.first)
                 }
             }
         } finally {
@@ -557,14 +568,14 @@ class CalendarAgendaUiTest {
         return instrumentation.startActivitySync(launchIntent) as AllInOneActivity
     }
 
-    private fun visibleLunarLabelsByDay(grid: RecyclerView): Map<Int, String> =
+    private fun visibleLunarLabelsByDay(grid: RecyclerView): Map<Int, Pair<String, Int>> =
         (0 until grid.childCount).mapNotNull { index ->
             val cell = grid.getChildAt(index) as? MonthDayCellView ?: return@mapNotNull null
             val column = cell.getChildAt(0) as? android.widget.LinearLayout ?: return@mapNotNull null
             val dayLabel = column.getChildAt(0) as? android.widget.TextView ?: return@mapNotNull null
             val lunarLabel = column.getChildAt(1) as? android.widget.TextView ?: return@mapNotNull null
             val day = dayLabel.text.toString().toIntOrNull() ?: return@mapNotNull null
-            day to lunarLabel.text.toString()
+            day to (lunarLabel.text.toString() to lunarLabel.visibility)
         }.toMap()
 
     private fun waitFor(viewId: String): Boolean =
