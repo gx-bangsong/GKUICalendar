@@ -97,9 +97,9 @@ jobs:
             fi
             sleep 5
           done
-          # Keep the tablet in portrait but tall enough for the secondary agenda pane's
-          # six-row grid, weekday/chip headers, and selected-day list to coexist.
-          adb -s emulator-5554 shell wm size 1800x800
+          # Use the Nexus 10's native raster resolution in portrait. The previous 1280x800
+          # override was too short for the agenda's secondary pane to show all six lunar rows.
+          adb -s emulator-5554 shell wm size 2560x1600
           adb -s emulator-5554 shell wm density 160
           adb -s emulator-5554 shell settings put system accelerometer_rotation 0
           adb -s emulator-5554 shell settings put system user_rotation 1
