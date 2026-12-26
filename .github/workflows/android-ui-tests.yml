@@ -97,10 +97,10 @@ jobs:
             fi
             sleep 5
           done
-          # Use the Nexus 10's native raster resolution in portrait. The previous 1280x800
-          # override was too short for the agenda's secondary pane to show all six lunar rows.
-          adb -s emulator-5554 shell wm size 2560x1600
-          adb -s emulator-5554 shell wm density 160
+          # Keep the portrait display override, but use a compact logical density so the
+          # agenda's secondary pane can fit six lunar rows alongside its headers.
+          adb -s emulator-5554 shell wm size 1280x800
+          adb -s emulator-5554 shell wm density 100
           adb -s emulator-5554 shell settings put system accelerometer_rotation 0
           adb -s emulator-5554 shell settings put system user_rotation 1
           adb -s emulator-5554 shell input keyevent 82

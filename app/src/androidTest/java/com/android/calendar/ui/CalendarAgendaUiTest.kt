@@ -616,7 +616,7 @@ class CalendarAgendaUiTest {
             "Logical screen: ${config.screenWidthDp} x ${config.screenHeightDp} dp",
             "Orientation: ${if (config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait/other"}",
             "Agenda body: ${bodySize[0]} x ${bodySize[1]} pixels",
-            "Workflow baseline: wm size 2560x1600; wm density 160; user_rotation 1; measured orientation is reported above",
+            "Workflow baseline: wm size 1280x800; wm density 100; user_rotation 1; measured orientation is reported above",
             "Scale calculation: dp = px * 160 / ${metrics.densityDpi}"
         ).joinToString("\n") + "\n"
         val report = File(screenshot.parentFile, "${screenshot.nameWithoutExtension}-device-info.txt")
