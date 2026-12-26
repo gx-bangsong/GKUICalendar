@@ -101,6 +101,11 @@ class CalendarAgendaUiTest {
             }.timeInMillis
         )
         assertEquals(
+            "the screenshot regression fixture must run in landscape",
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE,
+            activity.resources.configuration.orientation
+        )
+        assertEquals(
             "instrumentation must apply the requested ALWAYS lunar setting",
             com.android.calendar.lunar.LunarMode.ALWAYS,
             com.android.calendar.Utils.getLunarMode(targetContext)
@@ -616,7 +621,7 @@ class CalendarAgendaUiTest {
             "Logical screen: ${config.screenWidthDp} x ${config.screenHeightDp} dp",
             "Orientation: ${if (config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait/other"}",
             "Agenda body: ${bodySize[0]} x ${bodySize[1]} pixels",
-            "Emulator override from workflow: wm size 1280x800; wm density 160; user_rotation 1",
+            "Emulator override from workflow: wm size 1280x800; wm density 160; user_rotation 0 (landscape)",
             "Scale calculation: dp = px * 160 / ${metrics.densityDpi}"
         ).joinToString("\n") + "\n"
         val report = File(screenshot.parentFile, "${screenshot.nameWithoutExtension}-device-info.txt")
