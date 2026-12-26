@@ -179,7 +179,8 @@ class CalendarAgendaUiTest {
         } finally {
             // This must run while the activity still displays the target month, including on failure.
             try {
-                captureScreenshot("lunar-labels-2026-12-11-to-16.png")
+                val screenshot = captureScreenshot("lunar-labels-2026-12-11-to-16.png")
+                writeScreenshotDeviceInfo(screenshot, activity)
             } finally {
                 activity.finish()
                 instrumentation.runOnMainSync {
@@ -586,11 +587,41 @@ class CalendarAgendaUiTest {
     private fun waitFor(viewId: String): Boolean =
         device.wait(Until.hasObject(By.res(targetContext.packageName, viewId)), 20_000)
 
-    private fun captureScreenshot(fileName: String) {
+    private fun captureScreenshot(fileName: String): File {
         instrumentation.waitForIdleSync()
         val directory = File(targetContext.getExternalFilesDir(null), "ui-screenshots")
         assertTrue("could not create screenshot directory", directory.mkdirs() || directory.isDirectory)
-        assertTrue("could not capture $fileName", device.takeScreenshot(File(directory, fileName)))
+        val screenshot = File(directory, fileName)
+        assertTrue("could not capture $fileName", device.takeScreenshot(screenshot))
+        return screenshot
+    }
+
+    private fun writeScreenshotDeviceInfo(screenshot: File, activity: AllInOneActivity) {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(screenshot.absolutePath, bounds)
+        val metrics = activity.resources.displayMetrics
+        val config = activity.resources.configuration
+        val bodySize = IntArray(2)
+        instrumentation.runOnMainSync {
+            val body = activity.findViewById<View>(R.id.agenda_body)
+            bodySize[0] = body.width
+            bodySize[1] = body.height
+        }
+        val info = listOf(
+            "Screenshot: ${screenshot.name}",
+            "PNG raster: ${bounds.outWidth} x ${bounds.outHeight} pixels",
+            "Activity display metrics: ${metrics.widthPixels} x ${metrics.heightPixels} pixels",
+            "Density: ${metrics.densityDpi} dpi (scale ${metrics.density})",
+            "PNG logical extent: ${bounds.outWidth * 160f / metrics.densityDpi} x ${bounds.outHeight * 160f / metrics.densityDpi} dp",
+            "Logical screen: ${config.screenWidthDp} x ${config.screenHeightDp} dp",
+            "Orientation: ${if (config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait/other"}",
+            "Agenda body: ${bodySize[0]} x ${bodySize[1]} pixels",
+            "Emulator override from workflow: wm size 1280x800; wm density 160; user_rotation 1",
+            "Scale calculation: dp = px * 160 / ${metrics.densityDpi}"
+        ).joinToString("\n") + "\n"
+        val report = File(screenshot.parentFile, "${screenshot.nameWithoutExtension}-device-info.txt")
+        report.writeText(info)
+        println("[UI screenshot device info]\n$info")
     }
 
     private companion object {

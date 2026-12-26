@@ -155,6 +155,7 @@ jobs:
           distribution = os.environ["DISTRIBUTION"]
           root = Path("artifacts/screenshots") / distribution
           images = sorted(path for path in root.rglob("*.png") if path.is_file()) if root.exists() else []
+          device_reports = sorted(path for path in root.rglob("*-device-info.txt") if path.is_file()) if root.exists() else []
           manifest = root / "SCREENSHOTS.md"
           manifest.parent.mkdir(parents=True, exist_ok=True)
           lines = [f"# {distribution} emulator screenshots", ""]
@@ -162,6 +163,10 @@ jobs:
               lines.extend(f"- `{path.relative_to(root)}`" for path in images)
           else:
               lines.append("No screenshots were produced by this run.")
+          if device_reports:
+              lines.extend(["", "## Captured screenshot/device metrics", ""])
+              for report in device_reports:
+                  lines.extend([f"### `{report.relative_to(root)}`", "```text", report.read_text(encoding="utf-8").rstrip(), "```", ""])
           manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
@@ -171,6 +176,10 @@ jobs:
               summary_lines.extend(["", f"Download artifact `calendar-screenshots-{distribution}` to review the PNG files."])
           else:
               summary_lines.append("No PNG screenshots were captured; inspect the emulator startup/test logs.")
+          if device_reports:
+              summary_lines.extend(["", "### Captured screenshot/device metrics", ""])
+              for report in device_reports:
+                  summary_lines.extend([f"**{report.name}**", "```text", report.read_text(encoding="utf-8").rstrip(), "```", ""])
           with summary.open("a", encoding="utf-8") as output:
               output.write("\n".join(summary_lines) + "\n")
           PY
