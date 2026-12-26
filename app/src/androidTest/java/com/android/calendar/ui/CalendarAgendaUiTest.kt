@@ -22,7 +22,6 @@ import com.android.calendar.monthagenda.MonthAgendaAdapter
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.navigation.NavigationView
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -37,13 +36,6 @@ class CalendarAgendaUiTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val targetContext get() = instrumentation.targetContext
     private val device get() = UiDevice.getInstance(instrumentation)
-
-    @After
-    fun restorePortraitDeviceRotation() {
-        instrumentation.uiAutomation.executeShellCommand(
-            "settings put system user_rotation 1"
-        ).close()
-    }
 
     @Test
     fun monthWithAgendaShowsCalendarGridAndSelectedDayList() {
@@ -98,13 +90,6 @@ class CalendarAgendaUiTest {
 
     @Test
     fun december2026LunarLabelsAreRenderedForEveryTargetDay() {
-        // The tablet workflow's portrait rotation gives the agenda only a third of its height.
-        // Use landscape for this screenshot regression so the six-row grid has room to show labels.
-        instrumentation.uiAutomation.executeShellCommand(
-            "settings put system user_rotation 0"
-        ).close()
-        android.os.SystemClock.sleep(500)
-
         val activity = launchMonthAgenda(
             lunarMode = "always",
             homeTimezone = "Asia/Shanghai",
@@ -114,11 +99,6 @@ class CalendarAgendaUiTest {
                 clear()
                 set(2026, java.util.Calendar.DECEMBER, 14, 12, 0, 0)
             }.timeInMillis
-        )
-        assertEquals(
-            "the screenshot regression fixture must run in landscape",
-            android.content.res.Configuration.ORIENTATION_LANDSCAPE,
-            activity.resources.configuration.orientation
         )
         assertEquals(
             "instrumentation must apply the requested ALWAYS lunar setting",
@@ -636,7 +616,7 @@ class CalendarAgendaUiTest {
             "Logical screen: ${config.screenWidthDp} x ${config.screenHeightDp} dp",
             "Orientation: ${if (config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait/other"}",
             "Agenda body: ${bodySize[0]} x ${bodySize[1]} pixels",
-            "Workflow baseline: wm size 1280x800; wm density 160; user_rotation 1; measured orientation is reported above",
+            "Workflow baseline: wm size 1800x800; wm density 160; user_rotation 1; measured orientation is reported above",
             "Scale calculation: dp = px * 160 / ${metrics.densityDpi}"
         ).joinToString("\n") + "\n"
         val report = File(screenshot.parentFile, "${screenshot.nameWithoutExtension}-device-info.txt")
