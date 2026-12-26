@@ -166,7 +166,10 @@ jobs:
           if device_reports:
               lines.extend(["", "## Captured screenshot/device metrics", ""])
               for report in device_reports:
-                  lines.extend([f"### `{report.relative_to(root)}`", "```text", report.read_text(encoding="utf-8").rstrip(), "```", ""])
+                  report_text = report.read_text(encoding="utf-8").rstrip()
+                  lines.extend([f"### `{report.relative_to(root)}`", "```text", report_text, "```", ""])
+                  for metric in report_text.splitlines():
+                      print(f"::notice title={distribution} screenshot metrics::{metric}")
           manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
