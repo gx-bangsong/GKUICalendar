@@ -5,6 +5,7 @@ constraint = "2.2.1"
 core = "1.16.0"
 desugar = "2.1.5"
 junit = "4.13.2"
+jsoup = "1.19.0"
 kotlin = "1.9.24"
 editorconfig = "0.1.0"
 ideaExt = "1.2"
@@ -29,6 +30,7 @@ androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata-
 androidx-preference = { module = "androidx.preference:preference", version.ref = "preference" }
 android-tools-desugar = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 junit = { module = "junit:junit", version.ref = "junit" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 dmfs-lib-recur = { module = "org.dmfs:lib-recur", version.ref = "libRecur" }
 google-android-material = { module = "com.google.android.material:material", version.ref = "material" }

@@ -205,6 +205,7 @@ dependencies {
 	implementation(libs.google.android.material)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.concurrent.futures)
+    implementation(libs.jsoup)
     testImplementation(libs.junit)
 
 	coreLibraryDesugaring(libs.android.tools.desugar)
