@@ -33,7 +33,9 @@ class GuilinTechHtmlTimetableParser {
         tables.forEach { table ->
             val rows = directRows(table)
             rows.drop(1).forEachIndexed { rowIndex, row ->
-                val cells = row.children().filter { it.tagName() == "td" || it.tagName() == "th" }
+                val cells = row.children().asSequence()
+                    .filter { it.tagName() == "td" || it.tagName() == "th" }
+                    .toList()
                 if (cells.size < 3) return@forEachIndexed
 
                 val name = cells[2].selectFirst("a")?.text()?.trim().orEmpty()
@@ -185,7 +187,9 @@ class GuilinTechHtmlTimetableParser {
     private fun directRows(table: Element): List<Element> = table.children().flatMap { child ->
         when (child.tagName()) {
             "tr" -> listOf(child)
-            "thead", "tbody", "tfoot" -> child.children().filter { it.tagName() == "tr" }
+            "thead", "tbody", "tfoot" -> child.children().asSequence()
+                .filter { it.tagName() == "tr" }
+                .toList()
             else -> emptyList()
         }
     }
