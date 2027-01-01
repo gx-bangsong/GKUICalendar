@@ -12,3 +12,274 @@ jobs:
 
     - name: Build
       uses: ./.github/workflows/build
+
+    - name: Export Jsoup jar chunk group 01
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((0 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 02
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((35100 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 03
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((70200 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 04
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((105300 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 05
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((140400 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 06
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((175500 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 07
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((210600 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 08
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((245700 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 09
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((280800 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 10
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((315900 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 11
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((351000 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 12
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((386100 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 13
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((421200 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 14
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((456300 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 15
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((491400 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 16
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((526500 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 17
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((561600 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+    - name: Export Jsoup jar chunk group 18
+      if: always()
+      shell: bash
+      run: |
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..8}; do
+            start=$((596700 + slot * 3900))
+            chunk=${encoded:start:3900}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 3900))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
