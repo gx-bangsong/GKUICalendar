@@ -12,13 +12,3 @@ jobs:
 
     - name: Build
       uses: ./.github/workflows/build
-
-    - name: Diagnose generated Jsoup license bytes
-      if: always()
-      shell: bash
-      run: |
-        license=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar.license
-        if [[ -f "$license" ]]; then
-          encoded=$(base64 -w0 "$license")
-          printf '::notice title=JSOUP_LICENSE_BASE64::%s\n' "$encoded"
-        fi
