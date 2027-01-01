@@ -22,24 +22,198 @@ runs:
       shell: bash
       run: ./gradlew app:generateBp
 
-    - name: Emit generated Soong files for recovery
+    - name: Report generated Android.bp diff
       shell: bash
       run: |
-        diff=$(git diff -- app/Android.bp app/libs/Android.bp | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+        diff=$(git diff -- app/Android.bp app/libs/Android.bp | sed ' :a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' | sed 's/^ //')
         printf '::notice title=Generated Soong diff::%s\n' "$diff"
-        while IFS= read -r file; do
-          size=$(wc -c < "$file" | tr -d ' ')
-          printf '::notice title=Generated file::%s (%s bytes)\n' "$file" "$size"
-          encoded=$(base64 -w0 "$file")
-          index=0
-          while [[ -n "$encoded" ]]; do
-            chunk=${encoded:0:30000}
-            encoded=${encoded:30000}
-            printf '::notice title=FILE_%s_%03d::%s\n' "${file//\//_}" "$index" "$chunk"
-            index=$((index + 1))
-          done
-        done < <(find app/libs/org/jsoup -type f -print | sort)
-
+    - name: Recover Jsoup jar chunks 01
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((0 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 02
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((39000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 03
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((78000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 04
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((117000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 05
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((156000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 06
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((195000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 07
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((234000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 08
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((273000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 09
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((312000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 10
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((351000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 11
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((390000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 12
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((429000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 13
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((468000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 14
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((507000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 15
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((546000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 16
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((585000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
+    - name: Recover Jsoup jar chunks 17
+      shell: bash
+      run: |
+        encoded=$(base64 -w0 app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar)
+        for slot in {0..9}; do
+          start=$((624000 + slot * 3900))
+          chunk=${encoded:start:3900}
+          [[ -n "$chunk" ]] || break
+          part=$((start / 3900))
+          printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+        done
     - name: Validate generated Android.bp
       shell: bash
       run: |
