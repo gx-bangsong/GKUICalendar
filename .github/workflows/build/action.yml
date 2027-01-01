@@ -20,8 +20,22 @@ runs:
 
     - name: Generate Android.bp
       shell: bash
+      run: ./gradlew app:generateBp
+
+    - name: Capture generated Soong inputs for diagnosis
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: generated-soong-inputs
+        path: |
+          app/Android.bp
+          app/libs/Android.bp
+          app/libs/org/jsoup/**
+        if-no-files-found: ignore
+
+    - name: Verify generated Android.bp
+      shell: bash
       run: |
-        ./gradlew app:generateBp
         if [[ -n $(git status -s) ]]; then
           git status --short
           while IFS= read -r change; do
