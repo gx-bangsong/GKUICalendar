@@ -12,13 +12,3 @@ jobs:
 
     - name: Build
       uses: ./.github/workflows/build
-
-    - name: Report generated Jsoup license metadata
-      if: always()
-      shell: bash
-      run: |
-        license=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar.license
-        if [[ -f "$license" ]]; then
-          text=$(cat "$license" | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
-          printf '::notice title=JSOUP_LICENSE::%s\n' "$text"
-        fi
