@@ -40,6 +40,7 @@ android_app {
         "Etar-Calendar_org.dmfs_lib-recur",
         "kotlin-stdlib",
         "kotlinx-coroutines-android",
+        "Etar-Calendar_org.jsoup_jsoup",
     ],
 
     optimize: {

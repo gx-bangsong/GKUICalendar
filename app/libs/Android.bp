@@ -59,3 +59,16 @@ java_import {
     static_libs: [
     ],
 }
+
+java_import {
+    name: "Etar-Calendar_org.jsoup_jsoup",
+    jars: ["org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar"],
+    sdk_version: "34",
+    min_sdk_version: "23",
+    apex_available: [
+        "//apex_available:platform",
+        "//apex_available:anyapex",
+    ],
+    static_libs: [
+    ],
+}

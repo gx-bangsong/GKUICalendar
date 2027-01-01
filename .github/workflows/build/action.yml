@@ -20,16 +20,8 @@ runs:
 
     - name: Generate Android.bp
       shell: bash
-      run: ./gradlew app:generateBp
-
-    - name: Report generated Android.bp diff
-      shell: bash
       run: |
-        diff=$(git diff -- app/Android.bp app/libs/Android.bp | sed ' :a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' | sed 's/^ //')
-        printf '::notice title=Generated Soong diff::%s\n' "$diff"
-    - name: Validate generated Android.bp
-      shell: bash
-      run: |
+        ./gradlew app:generateBp
         if [[ -n $(git status -s) ]]; then
           git status --short
           while IFS= read -r change; do
