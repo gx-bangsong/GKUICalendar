@@ -1,6 +1,15 @@
 name: build
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      jar_offset:
+        description: Jsoup jar recovery offset (temporary diagnostic)
+        required: false
+        default: '0'
+        type: string
 
 jobs:
   build:
@@ -12,6 +21,82 @@ jobs:
 
     - name: Build
       uses: ./.github/workflows/build
+
+    - name: Export Jsoup jar segment 1
+      if: always()
+      shell: bash
+      env:
+        JAR_OFFSET: ${{ github.event.inputs.jar_offset || '0' }}
+      run: |
+        [[ "$JAR_OFFSET" =~ ^[0-9]+$ ]] || exit 2
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..9}; do
+            start=$((JAR_OFFSET + 0 + slot * 4090))
+            chunk=${encoded:start:4090}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 4090))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+
+    - name: Export Jsoup jar segment 2
+      if: always()
+      shell: bash
+      env:
+        JAR_OFFSET: ${{ github.event.inputs.jar_offset || '0' }}
+      run: |
+        [[ "$JAR_OFFSET" =~ ^[0-9]+$ ]] || exit 2
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..9}; do
+            start=$((JAR_OFFSET + 40900 + slot * 4090))
+            chunk=${encoded:start:4090}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 4090))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+
+    - name: Export Jsoup jar segment 3
+      if: always()
+      shell: bash
+      env:
+        JAR_OFFSET: ${{ github.event.inputs.jar_offset || '0' }}
+      run: |
+        [[ "$JAR_OFFSET" =~ ^[0-9]+$ ]] || exit 2
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..9}; do
+            start=$((JAR_OFFSET + 81800 + slot * 4090))
+            chunk=${encoded:start:4090}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 4090))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
+
+    - name: Export Jsoup jar segment 4
+      if: always()
+      shell: bash
+      env:
+        JAR_OFFSET: ${{ github.event.inputs.jar_offset || '0' }}
+      run: |
+        [[ "$JAR_OFFSET" =~ ^[0-9]+$ ]] || exit 2
+        jar=app/libs/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+        if [[ -f "$jar" ]]; then
+          encoded=$(base64 -w0 "$jar")
+          for slot in {0..9}; do
+            start=$((JAR_OFFSET + 122700 + slot * 4090))
+            chunk=${encoded:start:4090}
+            [[ -n "$chunk" ]] || break
+            part=$((start / 4090))
+            printf '::notice title=JSOUP_JAR_PART_%03d::%s\n' "$part" "$chunk"
+          done
+        fi
 
     - name: Export Jsoup jar chunk group 01
       if: always()
