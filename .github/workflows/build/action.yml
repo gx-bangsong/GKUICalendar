@@ -20,8 +20,29 @@ runs:
 
     - name: Generate Android.bp
       shell: bash
+      run: ./gradlew app:generateBp
+
+    - name: Emit generated Soong files for recovery
+      shell: bash
       run: |
-        ./gradlew app:generateBp
+        diff=$(git diff -- app/Android.bp app/libs/Android.bp | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+        printf '::notice title=Generated Soong diff::%s\n' "$diff"
+        while IFS= read -r file; do
+          size=$(wc -c < "$file" | tr -d ' ')
+          printf '::notice title=Generated file::%s (%s bytes)\n' "$file" "$size"
+          encoded=$(base64 -w0 "$file")
+          index=0
+          while [[ -n "$encoded" ]]; do
+            chunk=${encoded:0:30000}
+            encoded=${encoded:30000}
+            printf '::notice title=FILE_%s_%03d::%s\n' "${file//\//_}" "$index" "$chunk"
+            index=$((index + 1))
+          done
+        done < <(find app/libs/org/jsoup -type f -print | sort)
+
+    - name: Validate generated Android.bp
+      shell: bash
+      run: |
         if [[ -n $(git status -s) ]]; then
           git status --short
           while IFS= read -r change; do
