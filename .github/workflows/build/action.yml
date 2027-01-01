@@ -22,9 +22,13 @@ runs:
       shell: bash
       run: |
         ./gradlew app:generateBp
-        if [[ ! -z $(git status -s) ]]; then
-          git status
-          exit -1
+        if [[ -n $(git status -s) ]]; then
+          git status --short
+          while IFS= read -r change; do
+            escaped=$(printf '%s' "$change" | sed 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g')
+            printf '::error title=Generated Android.bp output is out of date::%s\n' "$escaped"
+          done < <(git status --short)
+          exit 1
         fi
 
     - name: Generate databinding
