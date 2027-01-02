@@ -54,8 +54,8 @@ class TimetableUiScreenshotTest {
             val expectedWeek = activity!!.getString(
                 R.string.timetable_week_range,
                 10,
-                fixture.weekOne.format(DateTimeFormatter.ofPattern("M/d", Locale.CHINA)),
-                fixture.weekOne.plusDays(6).format(DateTimeFormatter.ofPattern("M/d", Locale.CHINA))
+                fixture.weekOne.plusWeeks(9).format(DateTimeFormatter.ofPattern("M/d", Locale.CHINA)),
+                fixture.weekOne.plusWeeks(9).plusDays(6).format(DateTimeFormatter.ofPattern("M/d", Locale.CHINA))
             )
             instrumentation.runOnMainSync {
                 assertEquals("课程表截图测试",
