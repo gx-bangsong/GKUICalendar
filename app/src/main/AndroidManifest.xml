@@ -96,6 +96,12 @@
             android:targetActivity="com.android.calendar.AllInOneActivity">
         </activity-alias>
 
+        <activity
+            android:name="com.android.calendar.timetable.TimetableActivity"
+            android:label="@string/timetable_title"
+            android:exported="false"
+            android:parentActivityName="com.android.calendar.AllInOneActivity" />
+
         <activity android:name="com.android.calendar.AboutActivity">
         </activity>
 

@@ -466,4 +466,15 @@
     <!-- Day and week time column: 12-hour patterns. %1$s = AM/PM word, %2$d = hour, %3$02d = minute. -->
     <string name="time_label_hour_12h">%1$s%2$d点</string>
     <string name="time_label_minute_12h">%1$s%2$d:%3$02d</string>
+
+    <string name="timetable_title">课程表</string>
+    <string name="timetable_local_profile">本机档案</string>
+    <string name="timetable_default_profile">我的课表</string>
+    <string name="timetable_no_term">还没有添加学期课表</string>
+    <string name="timetable_local_only_note">仅保存在此设备 · 不进行云同步</string>
+    <string name="timetable_previous_week">上一周</string>
+    <string name="timetable_next_week">下一周</string>
+    <string name="timetable_week_range">第 %1$d 周 · %2$s–%3$s</string>
+    <string name="timetable_week_number_accessibility">第 %1$d 周</string>
+    <string name="timetable_weekdays">周一,周二,周三,周四,周五,周六,周日</string>
 </resources>

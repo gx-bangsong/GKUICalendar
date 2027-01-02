@@ -19,6 +19,10 @@
             android:id="@+id/agenda_menu_item"
             android:icon="@drawable/outline_view_agenda"
             android:title="@string/agenda_view" />
+        <item
+            android:id="@+id/timetable_menu_item"
+            android:icon="@drawable/outline_calendar_view_week"
+            android:title="@string/timetable_title" />
 
     </group>
     <group android:id="@+id/navigation_subheader" android:checkableBehavior="none">

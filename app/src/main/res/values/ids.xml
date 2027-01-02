@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="timetable_toolbar" type="id" />
+    <item name="timetable_profile_card" type="id" />
+    <item name="timetable_profile_name" type="id" />
+    <item name="timetable_term_name" type="id" />
+    <item name="timetable_week_label" type="id" />
+    <item name="timetable_grid_scroll" type="id" />
+    <item name="timetable_grid" type="id" />
+</resources>

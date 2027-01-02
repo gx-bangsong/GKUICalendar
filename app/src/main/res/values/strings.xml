@@ -910,6 +910,16 @@
     <!-- Date Calculator -->
     <string name="date_calculator">Date Calculator</string>
     <string name="date_calculation">Date Calculation</string>
+    <string name="timetable_title">Class timetable</string>
+    <string name="timetable_local_profile">ON-DEVICE PROFILE</string>
+    <string name="timetable_default_profile">My timetable</string>
+    <string name="timetable_no_term">No semester timetable added</string>
+    <string name="timetable_local_only_note">Private to this device · No cloud sync</string>
+    <string name="timetable_previous_week">Previous week</string>
+    <string name="timetable_next_week">Next week</string>
+    <string name="timetable_week_range">Week %1$d · %2$s–%3$s</string>
+    <string name="timetable_week_number_accessibility">Week %1$d</string>
+    <string name="timetable_weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</string>
     <string name="date_interval">Date Interval</string>
     <string name="lunar_converter">Lunar Converter</string>
     <string name="start_date">Start Date</string>
