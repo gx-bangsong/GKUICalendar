@@ -43,7 +43,9 @@ class TimetableActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = MaterialColors.getColor(
-            findViewById(android.R.id.content), com.google.android.material.R.attr.colorSurface, Color.WHITE
+            findViewById<View>(android.R.id.content),
+            com.google.android.material.R.attr.colorSurface,
+            Color.WHITE
         )
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -64,7 +66,7 @@ class TimetableActivity : AppCompatActivity() {
             isFillViewport = true
             clipToPadding = false
         }
-        scroll.addView(content, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         buildScaffold()
@@ -138,7 +140,7 @@ class TimetableActivity : AppCompatActivity() {
             id = R.id.timetable_grid_scroll
         }
         gridHost = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; id = R.id.timetable_grid }
-        horizontal.addView(gridHost, HorizontalScrollView.LayoutParams(-2, -2))
+        horizontal.addView(gridHost, FrameLayout.LayoutParams(-2, -2))
         content.addView(horizontal, LinearLayout.LayoutParams(-1, -2))
     }
 
@@ -354,11 +356,11 @@ class TimetableActivity : AppCompatActivity() {
 
     private fun minuteToTime(value: Int): java.time.LocalTime = java.time.LocalTime.of(value / 60, value % 60)
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
-    private fun surfaceColor(): Int = MaterialColors.getColor(findViewById(android.R.id.content), com.google.android.material.R.attr.colorSurface, Color.WHITE)
-    private fun containerColor(): Int = MaterialColors.getColor(findViewById(android.R.id.content), com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF1F3F9.toInt())
-    private fun onSurfaceColor(): Int = MaterialColors.getColor(findViewById(android.R.id.content), com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-    private fun onSurfaceVariantColor(): Int = MaterialColors.getColor(findViewById(android.R.id.content), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.DKGRAY)
-    private fun outlineColor(): Int = MaterialColors.getColor(findViewById(android.R.id.content), com.google.android.material.R.attr.colorOutlineVariant, 0xFFDDDDDD.toInt())
+    private fun surfaceColor(): Int = MaterialColors.getColor(findViewById<View>(android.R.id.content), com.google.android.material.R.attr.colorSurface, Color.WHITE)
+    private fun containerColor(): Int = MaterialColors.getColor(findViewById<View>(android.R.id.content), com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF1F3F9.toInt())
+    private fun onSurfaceColor(): Int = MaterialColors.getColor(findViewById<View>(android.R.id.content), com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
+    private fun onSurfaceVariantColor(): Int = MaterialColors.getColor(findViewById<View>(android.R.id.content), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.DKGRAY)
+    private fun outlineColor(): Int = MaterialColors.getColor(findViewById<View>(android.R.id.content), com.google.android.material.R.attr.colorOutlineVariant, 0xFFDDDDDD.toInt())
     private fun readableOn(background: Int): Int = if (androidx.core.graphics.ColorUtils.calculateLuminance(background) > 0.58) 0xFF263238.toInt() else Color.WHITE
 
     private data class ScheduleState(
