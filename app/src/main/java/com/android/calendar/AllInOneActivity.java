@@ -1417,8 +1417,8 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             mCalendarToolbarHandler.setMonthAgendaRelativeDate(label);
         } else if (mIsTabletConfig && mCurrentView == ViewType.MONTH && mToolbar != null
                 && mMonthAgendaToolbarTitle != null) {
-            mToolbar.setTitle(label == null || label.isEmpty()
-                    ? mMonthAgendaToolbarTitle : mMonthAgendaToolbarTitle + " · " + label);
+            mToolbar.setTitle(mMonthAgendaToolbarTitle);
+            mToolbar.setSubtitle(label == null || label.isEmpty() ? "" : label);
         }
     }
 

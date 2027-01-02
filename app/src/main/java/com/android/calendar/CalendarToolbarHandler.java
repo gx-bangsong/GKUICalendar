@@ -116,11 +116,12 @@ public class CalendarToolbarHandler {
                 mToolbar.setTitle(buildMonthYearDate());
                 break;
             case CalendarController.ViewType.MONTH: {
-                mToolbar.setSubtitle("");
+                // Keep the month and the selected-day distance on separate toolbar lines.
+                // Appending a three-digit distance (for example, "100 days ago") to the
+                // month title can make the title disappear entirely on narrow phones.
+                mToolbar.setSubtitle(mMonthAgendaRelativeDate == null
+                        ? "" : mMonthAgendaRelativeDate);
                 String monthTitle = mMonthAgendaMode ? buildMonthAgendaDate() : buildMonthYearDate();
-                if (mMonthAgendaRelativeDate != null && !mMonthAgendaRelativeDate.isEmpty()) {
-                    monthTitle += " · " + mMonthAgendaRelativeDate;
-                }
                 mToolbar.setTitle(monthTitle);
                 break;
             }
